@@ -17,6 +17,7 @@ import 'views/budidaya/edit_rotasi_panen_view.dart';
 import 'views/budidaya/tambah_rotasi_panen_view.dart';
 import 'views/kesehatan/kesehatan_view.dart';
 import 'views/akun/akun_view.dart';
+import 'views/notifikasi/notifikasi_view.dart';
 
 void main() {
   runApp(const MyApp());
@@ -42,6 +43,7 @@ class MyApp extends StatelessWidget {
         '/login': (context) => const LoginView(),
         '/dashboard': (context) => const DashboardView(),
         '/keuangan-stok': (context) => const KeuanganStokView(),
+        '/notifikasi': (context) => const NotifikasiView(),
         // Route standalone membuat controller sendiri dan mengurus dispose-nya.
         '/stok/tambah': (context) => const _StandaloneStockFormRoute(),
         '/budidaya': (context) => const BudidayaView(),

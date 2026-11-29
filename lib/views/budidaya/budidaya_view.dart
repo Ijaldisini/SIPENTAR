@@ -282,10 +282,20 @@ class _BudidayaViewState extends State<BudidayaView> {
           Stack(
             clipBehavior: Clip.none,
             children: [
-              const Icon(
-                Icons.notifications_none_rounded,
-                color: Colors.white,
-                size: 24,
+              IconButton(
+                onPressed: () {
+                  Navigator.pushNamed(context, '/notifikasi');
+                },
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(
+                  width: 34,
+                  height: 34,
+                ),
+                icon: const Icon(
+                  Icons.notifications_none_rounded,
+                  color: Colors.white,
+                  size: 23,
+                ),
               ),
               Positioned(
                 top: 0,

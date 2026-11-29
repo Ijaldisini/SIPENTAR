@@ -177,7 +177,6 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
     super.dispose();
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -270,10 +269,20 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
           Stack(
             clipBehavior: Clip.none,
             children: [
-              const Icon(
-                Icons.notifications_none_rounded,
-                color: Colors.white,
-                size: 25,
+              IconButton(
+                onPressed: () {
+                  Navigator.pushNamed(context, '/notifikasi');
+                },
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(
+                  width: 34,
+                  height: 34,
+                ),
+                icon: const Icon(
+                  Icons.notifications_none_rounded,
+                  color: Colors.white,
+                  size: 23,
+                ),
               ),
               Positioned(
                 top: 0,
@@ -594,9 +603,8 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
           child: _buildActionItem(
             icon: Icons.add_rounded,
             label: 'Catat kas',
-            onTap: () => _openTransactionForm(
-              initialType: TransactionType.income,
-            ),
+            onTap: () =>
+                _openTransactionForm(initialType: TransactionType.income),
           ),
         ),
         Expanded(
@@ -817,10 +825,7 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
             child: Center(
               child: Text(
                 'Belum ada transaksi keuangan.',
-                style: TextStyle(
-                  color: Color(0xFF70786B),
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: Color(0xFF70786B), fontSize: 12),
               ),
             ),
           )
@@ -851,10 +856,7 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
             padding: const EdgeInsets.only(top: 6),
             child: Text(
               _transaksiController.loadMoreErrorMessage!,
-              style: const TextStyle(
-                color: Color(0xFFAE4E3D),
-                fontSize: 11,
-              ),
+              style: const TextStyle(color: Color(0xFFAE4E3D), fontSize: 11),
             ),
           ),
       ],
@@ -867,9 +869,7 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
   }) {
     final isIncome = item.isPemasukan;
     final iconColor = isIncome ? primaryColor : const Color(0xFFAE4E3D);
-    final iconBackground = isIncome
-        ? softColor
-        : const Color(0xFFFBF0EC);
+    final iconBackground = isIncome ? softColor : const Color(0xFFFBF0EC);
     final title = item.keterangan?.trim().isNotEmpty == true
         ? item.keterangan!.trim()
         : (isIncome ? 'Pemasukan' : 'Pengeluaran');
@@ -941,16 +941,25 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
             ],
           ),
         ),
-        if (showDivider)
-          const Divider(color: Color(0xFFDFE5D7), height: 1),
+        if (showDivider) const Divider(color: Color(0xFFDFE5D7), height: 1),
       ],
     );
   }
 
   String _formatTransactionDate(DateTime date) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-      'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
     ];
     return '${date.day.toString().padLeft(2, '0')} '
         '${months[date.month - 1]} ${date.year}';
@@ -959,10 +968,8 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
   Future<void> _openStockForm({StokModel? stok}) async {
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => StockFormView(
-          stokController: _stokController,
-          stok: stok,
-        ),
+        builder: (_) =>
+            StockFormView(stokController: _stokController, stok: stok),
       ),
     );
 
@@ -1046,9 +1053,7 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(content: Text('Stok berhasil dihapus.')),
-      );
+      ..showSnackBar(const SnackBar(content: Text('Stok berhasil dihapus.')));
   }
 
   Widget _buildStockContent() {

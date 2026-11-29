@@ -170,9 +170,9 @@ class _KesehatanViewState extends State<KesehatanView> {
                           ),
                         ),
                         IconButton(
-                          onPressed: () => _showMessage(
-                            'Notifikasi kesehatan belum tersedia.',
-                          ),
+                          onPressed: () {
+                            Navigator.pushNamed(context, '/notifikasi');
+                          },
                           icon: const Icon(
                             Icons.notifications_none_rounded,
                             color: Colors.white,

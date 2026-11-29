@@ -311,7 +311,7 @@ class _AkunViewState extends State<AkunView> {
                     children: [
                       IconButton(
                         onPressed: () {
-                          _showMessage('Belum ada notifikasi baru.');
+                          Navigator.pushNamed(context, '/notifikasi');
                         },
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(

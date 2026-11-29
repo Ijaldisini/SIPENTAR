@@ -176,13 +176,7 @@ class _DashboardViewState extends State<DashboardView> {
           ),
           IconButton(
             onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'Notifikasi akan diintegrasikan pada tahap berikutnya.',
-                  ),
-                ),
-              );
+              Navigator.pushNamed(context, '/notifikasi');
             },
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints.tightFor(width: 34, height: 34),
