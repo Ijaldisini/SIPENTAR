@@ -10,6 +10,8 @@ class BottomNavigation extends StatelessWidget {
   static const Color backgroundColor = Color(0xFFE9EEE3);
   static const Color darkColor = Color(0xFF26351F);
 
+  // Halaman ini menjadi pintu masuk pengelolaan stok untuk semua role.
+  // Tab Keuangan di dalam halaman hanya ditampilkan kepada Pemilik.
   static const List<_NavigationItem> _items = [
     _NavigationItem(
       label: 'Beranda',
@@ -17,8 +19,8 @@ class BottomNavigation extends StatelessWidget {
       route: '/dashboard',
     ),
     _NavigationItem(
-      label: 'Keuangan',
-      icon: Icons.account_balance_wallet_outlined,
+      label: 'Stok',
+      icon: Icons.inventory_2_outlined,
       route: '/keuangan-stok',
     ),
     _NavigationItem(

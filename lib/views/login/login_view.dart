@@ -84,7 +84,6 @@ class _LoginViewState extends State<LoginView> {
                   alignment: Alignment.center,
                 ),
               ),
-
               Positioned(
                 top: 0,
                 left: 0,
@@ -105,7 +104,6 @@ class _LoginViewState extends State<LoginView> {
                   ),
                 ),
               ),
-
               Positioned(
                 top: MediaQuery.paddingOf(context).top + 24,
                 left: 24,
@@ -118,7 +116,6 @@ class _LoginViewState extends State<LoginView> {
                   ],
                 ),
               ),
-
               Positioned(
                 top: screenHeight * 0.465,
                 left: 24,
@@ -136,9 +133,7 @@ class _LoginViewState extends State<LoginView> {
                         height: 1.1,
                       ),
                     ),
-
                     const SizedBox(height: 8),
-
                     const Text(
                       'Isi data berikut untuk melanjutkan aktivitas '
                       'di Sipentar.',
@@ -152,7 +147,6 @@ class _LoginViewState extends State<LoginView> {
                   ],
                 ),
               ),
-
               Positioned(
                 top: panelTop,
                 left: 0,
@@ -179,19 +173,15 @@ class _LoginViewState extends State<LoginView> {
                             hint: 'Masukkan username',
                             controller: _usernameController,
                           ),
-
                           const SizedBox(height: 16),
-
                           _buildInputField(
                             label: 'Password',
                             hint: 'Masukkan password',
                             obscureText: true,
                             controller: _passwordController,
                           ),
-
                           if (_authController.errorMessage != null) ...[
                             const SizedBox(height: 16),
-
                             Container(
                               width: double.infinity,
                               padding: const EdgeInsets.all(12),
@@ -209,9 +199,7 @@ class _LoginViewState extends State<LoginView> {
                                     color: Color(0xFFAE4E3D),
                                     size: 20,
                                   ),
-
                                   const SizedBox(width: 8),
-
                                   Expanded(
                                     child: Text(
                                       _authController.errorMessage!,
@@ -226,9 +214,7 @@ class _LoginViewState extends State<LoginView> {
                               ),
                             ),
                           ],
-
                           const SizedBox(height: 20),
-
                           SizedBox(
                             width: double.infinity,
                             height: 56,
@@ -264,45 +250,22 @@ class _LoginViewState extends State<LoginView> {
                                     ),
                             ),
                           ),
-
                           const SizedBox(height: 12),
-
                           Center(
-                            child: Wrap(
-                              alignment: WrapAlignment.center,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                Text(
-                                  'Belum punya akun? ',
-                                  style: TextStyle(
-                                    color: Colors.black.withValues(alpha: 0.65),
-                                    fontSize: 14,
-                                  ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
+                              child: Text(
+                                'Akun baru dibuat oleh Pemilik. Hubungi '
+                                'Pemilik untuk mendapatkan akses.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: Colors.black.withValues(alpha: 0.65),
+                                  fontSize: 12,
+                                  height: 1.4,
                                 ),
-
-                                TextButton(
-                                  onPressed: () {
-                                    Navigator.pushReplacementNamed(
-                                      context,
-                                      '/register',
-                                    );
-                                  },
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: Colors.black87,
-                                    padding: EdgeInsets.zero,
-                                    minimumSize: Size.zero,
-                                    tapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
-                                  ),
-                                  child: const Text(
-                                    'Daftar',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
                           ),
                         ],
@@ -368,9 +331,7 @@ class _LoginViewState extends State<LoginView> {
             fontWeight: FontWeight.w600,
           ),
         ),
-
         const SizedBox(height: 8),
-
         SizedBox(
           width: double.infinity,
           height: 56,

@@ -12,7 +12,6 @@ class WelcomeView extends StatelessWidget {
       body: LayoutBuilder(
         builder: (context, constraints) {
           final screenHeight = constraints.maxHeight;
-
           final panelHeight = screenHeight * 0.36;
 
           return Stack(
@@ -27,7 +26,6 @@ class WelcomeView extends StatelessWidget {
                   fit: BoxFit.cover,
                 ),
               ),
-
               Positioned(
                 top: 0,
                 left: 0,
@@ -48,7 +46,6 @@ class WelcomeView extends StatelessWidget {
                   ),
                 ),
               ),
-
               Positioned(
                 left: 24,
                 right: 24,
@@ -66,9 +63,7 @@ class WelcomeView extends StatelessWidget {
                         height: 1.1,
                       ),
                     ),
-
                     const SizedBox(height: 12),
-
                     Text(
                       'Pantau tanaman, simpan catatan, dan '
                       'mulai berkebun dengan lebih mudah '
@@ -83,7 +78,6 @@ class WelcomeView extends StatelessWidget {
                   ],
                 ),
               ),
-
               Align(
                 alignment: Alignment.bottomCenter,
                 child: Container(
@@ -111,9 +105,7 @@ class WelcomeView extends StatelessWidget {
                               fontWeight: FontWeight.w800,
                             ),
                           ),
-
                           const SizedBox(height: 8),
-
                           Text(
                             'Aplikasi mobile untuk memantau tanaman, '
                             'menyimpan catatan, dan menikmati hasil panenmu.',
@@ -124,9 +116,7 @@ class WelcomeView extends StatelessWidget {
                               height: 1.5,
                             ),
                           ),
-
                           const SizedBox(height: 16),
-
                           SizedBox(
                             width: double.infinity,
                             height: 56,
@@ -151,38 +141,20 @@ class WelcomeView extends StatelessWidget {
                               ),
                             ),
                           ),
-
                           const SizedBox(height: 12),
-
-                          SizedBox(
-                            width: double.infinity,
-                            height: 56,
-                            child: OutlinedButton(
-                              onPressed: () {
-                                Navigator.pushNamed(context, '/register');
-                              },
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: primaryColor,
-                                side: const BorderSide(
-                                  color: primaryColor,
-                                  width: 1,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                              ),
-                              child: const Text(
-                                'Daftar',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                          Center(
+                            child: Text(
+                              'Akun baru dibuat oleh Pemilik. Hubungi Pemilik '
+                              'untuk mendapatkan akses.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Colors.black.withValues(alpha: 0.65),
+                                fontSize: 12,
+                                height: 1.4,
                               ),
                             ),
                           ),
-
                           const SizedBox(height: 12),
-
                           Text.rich(
                             TextSpan(
                               style: TextStyle(

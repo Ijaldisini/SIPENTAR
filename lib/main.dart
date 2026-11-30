@@ -4,7 +4,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'controllers/stok/stok_controller.dart';
 import 'views/splash/splash_view.dart';
 import 'views/welcome/welcome_view.dart';
-import 'views/register/register_view.dart';
 import 'views/login/login_view.dart';
 import 'views/dashboard/dashboard_view.dart';
 import 'views/keuangan_stok/keuangan_stok_view.dart';
@@ -39,7 +38,6 @@ class MyApp extends StatelessWidget {
       ),
       routes: {
         '/welcome': (context) => const WelcomeView(),
-        '/register': (context) => const RegisterView(),
         '/login': (context) => const LoginView(),
         '/dashboard': (context) => const DashboardView(),
         '/keuangan-stok': (context) => const KeuanganStokView(),

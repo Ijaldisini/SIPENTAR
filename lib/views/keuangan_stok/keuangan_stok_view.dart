@@ -6,8 +6,11 @@ import 'kalkulasi_hpp_view.dart';
 import 'pembagian_kas_view.dart';
 import 'laporan_keuangan_view.dart';
 import 'penggunaan_operasional_form_view.dart';
+import 'penggunaan_operasional_history_panel.dart';
 import '../widgets/bottom_navigation.dart';
+import '../../controllers/auth/auth_controller.dart';
 import '../../controllers/penggunaan_operasional/penggunaan_operasional_controller.dart';
+import '../../core/auth/role_access.dart';
 import '../../controllers/stok/stok_controller.dart';
 import '../../models/stok/stok_model.dart';
 import '../../controllers/transaksi_keuangan/transaksi_keuangan_controller.dart';
@@ -27,6 +30,12 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
 
   int selectedTab = 0;
 
+  late final AuthController _authController;
+  bool _isRoleResolved = false;
+  bool _hasAuthenticatedSession = false;
+  bool _isOwner = false;
+  String? _accessError;
+
   int selectedStockFilter = 0;
 
   String stockSearchQuery = '';
@@ -39,6 +48,7 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
   bool _hasRequestedStocks = false;
   bool _hasRequestedTransactions = false;
   bool _hasRequestedFinancialReport = false;
+  bool _hasRequestedPenggunaan = false;
 
   // Menandai item yang sedang diproses penghapusannya.
   final Set<int> _deletingStockIds = <int>{};
@@ -63,6 +73,8 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
   void initState() {
     super.initState();
 
+    _authController = AuthController();
+
     _stokController = StokController();
     _stokController.addListener(_onStokControllerChanged);
 
@@ -70,13 +82,115 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
     _transaksiController.addListener(_onTransaksiControllerChanged);
 
     _penggunaanController = PenggunaanOperasionalController();
+    _penggunaanController.addListener(_onPenggunaanControllerChanged);
 
-    // Ambil data stok dan transaksi ketika halaman dibuka.
+    // Verifikasi role sebelum menampilkan atau meminta data keuangan.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadStoks();
-      _loadTransaksiKeuangan();
-      _loadLaporanKeuangan();
+      _initializePageAccess();
     });
+  }
+
+  bool get _canViewFinance =>
+      _isRoleResolved && _hasAuthenticatedSession && _isOwner;
+
+  Future<void> _initializePageAccess() async {
+    final status = await _authController.restoreSession();
+    if (!mounted) return;
+
+    final user = _authController.user;
+    final isAuthenticated =
+        status == SessionRestoreStatus.authenticated && user != null;
+    final role = user?.role;
+    final isOwner = isAuthenticated && RoleAccess.canViewFinance(role);
+    final isSupportedRole =
+        isAuthenticated && (isOwner || role?.trim().toLowerCase() == 'pegawai');
+
+    setState(() {
+      _isRoleResolved = true;
+      _hasAuthenticatedSession = isSupportedRole;
+      _isOwner = isOwner;
+      selectedTab = isOwner ? 0 : 1;
+      _accessError = isSupportedRole
+          ? null
+          : (_authController.errorMessage ??
+                'Sesi atau hak akses tidak dapat diverifikasi. Silakan masuk kembali.');
+    });
+
+    // Data stok tetap tersedia untuk Pemilik dan Pegawai.
+    // Request transaksi dan laporan hanya dilakukan setelah role Pemilik
+    // berhasil diverifikasi. Jika verifikasi gagal, akses ditutup (fail-closed).
+    if (!isSupportedRole) return;
+
+    final loadTasks = <Future<void>>[
+      _loadStoks(),
+      _loadPenggunaanOperasional(),
+    ];
+    if (_canViewFinance) {
+      loadTasks
+        ..add(_loadTransaksiKeuangan())
+        ..add(_loadLaporanKeuangan());
+    }
+    await Future.wait(loadTasks);
+  }
+
+  Future<void> _retryAccessCheck() async {
+    if (!mounted) return;
+    setState(() {
+      _isRoleResolved = false;
+      _hasAuthenticatedSession = false;
+      _isOwner = false;
+      _accessError = null;
+    });
+    await _initializePageAccess();
+  }
+
+  Widget _buildAccessCheckingState() {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 64, horizontal: 16),
+      child: Column(
+        children: [
+          CircularProgressIndicator(color: primaryColor, strokeWidth: 2),
+          SizedBox(height: 14),
+          Text(
+            'Memeriksa hak akses akun...',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Color(0xFF70786B), fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAccessDeniedState() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
+      child: Column(
+        children: [
+          const Icon(
+            Icons.lock_outline_rounded,
+            color: Color(0xFF70786B),
+            size: 38,
+          ),
+          const SizedBox(height: 10),
+          Text(
+            _accessError ?? 'Akses tidak tersedia. Silakan masuk kembali.',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Color(0xFF70786B), fontSize: 12),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: _retryAccessCheck,
+            child: const Text('Coba lagi'),
+          ),
+          TextButton(
+            onPressed: () =>
+                Navigator.of(context)
+                    .pushNamedAndRemoveUntil('/login', (route) => false),
+            child: const Text('Kembali ke login'),
+          ),
+        ],
+      ),
+    );
   }
 
   // Mendengarkan perubahan Controller
@@ -90,8 +204,13 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
     if (mounted) setState(() {});
   }
 
+  void _onPenggunaanControllerChanged() {
+    if (mounted) setState(() {});
+  }
+
   // Memuat daftar transaksi terbaru.
   Future<void> _loadTransaksiKeuangan({bool refresh = false}) async {
+    if (!_canViewFinance) return;
     if (_transaksiController.isLoading) return;
     if (_hasRequestedTransactions && !refresh) return;
 
@@ -105,10 +224,12 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
   }
 
   Future<void> _loadMoreTransaksiKeuangan() async {
+    if (!_canViewFinance) return;
     await _transaksiController.loadMoreTransaksiKeuangan();
   }
 
   Future<void> _loadLaporanKeuangan({bool refresh = false}) async {
+    if (!_canViewFinance) return;
     if (_transaksiController.isReportLoading) return;
     if (_hasRequestedFinancialReport && !refresh) return;
 
@@ -130,6 +251,8 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
   Future<void> _openTransactionForm({
     TransactionType initialType = TransactionType.income,
   }) async {
+    if (!_canViewFinance) return;
+
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => TransactionFormView(
@@ -151,6 +274,25 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
       ..showSnackBar(
         const SnackBar(content: Text('Transaksi berhasil disimpan.')),
       );
+  }
+
+  /// Memuat riwayat penggunaan stok untuk semua role yang terautentikasi.
+  /// Endpoint ini tersedia bagi Pemilik dan Pegawai; bukan endpoint keuangan.
+  Future<void> _loadPenggunaanOperasional({bool refresh = false}) async {
+    if (!_isRoleResolved || !_hasAuthenticatedSession) return;
+    if (_penggunaanController.isLoading) return;
+    if (_hasRequestedPenggunaan && !refresh) return;
+
+    _hasRequestedPenggunaan = true;
+    final success = await _penggunaanController.loadPenggunaanOperasional();
+
+    if (!mounted) return;
+    if (!success) _hasRequestedPenggunaan = false;
+  }
+
+  Future<void> _loadMorePenggunaanOperasional() async {
+    if (!_hasAuthenticatedSession) return;
+    await _penggunaanController.loadMorePenggunaanOperasional();
   }
 
   // Memuat daftar stok
@@ -179,7 +321,9 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
     _transaksiController.removeListener(_onTransaksiControllerChanged);
     _transaksiController.dispose();
 
+    _penggunaanController.removeListener(_onPenggunaanControllerChanged);
     _penggunaanController.dispose();
+    _authController.dispose();
 
     super.dispose();
   }
@@ -213,14 +357,19 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
                 padding: const EdgeInsets.fromLTRB(24, 20, 24, 110),
                 child: Column(
                   children: [
-                    _buildTabSelector(),
-
-                    const SizedBox(height: 16),
-
-                    if (selectedTab == 0) ...[
-                      _buildFinanceContent(),
-                    ] else ...[
-                      _buildStockContent(),
+                    if (!_isRoleResolved)
+                      _buildAccessCheckingState()
+                    else if (!_hasAuthenticatedSession)
+                      _buildAccessDeniedState()
+                    else ...[
+                      if (_isOwner) ...[
+                        _buildTabSelector(),
+                        const SizedBox(height: 16),
+                      ],
+                      if (_canViewFinance && selectedTab == 0)
+                        _buildFinanceContent()
+                      else
+                        _buildStockContent(),
                     ],
                   ],
                 ),
@@ -246,14 +395,14 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const Expanded(
+          Expanded(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Keuangan & Stok',
-                  style: TextStyle(
+                  _isOwner ? 'Keuangan & Stok' : 'Manajemen Stok',
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 27,
                     fontWeight: FontWeight.w700,
@@ -261,8 +410,10 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
                   ),
                 ),
                 Text(
-                  'Kelola usaha, tumbuh bersama.',
-                  style: TextStyle(
+                  _isOwner
+                      ? 'Kelola usaha, tumbuh bersama.'
+                      : 'Pantau dan kelola persediaan bahan.',
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 13,
                     fontWeight: FontWeight.w400,
@@ -320,10 +471,12 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
-        children: [
-          _buildTabButton(title: 'Keuangan', index: 0),
-          _buildTabButton(title: 'Stok', index: 1),
-        ],
+        children: _isOwner
+            ? [
+                _buildTabButton(title: 'Keuangan', index: 0),
+                _buildTabButton(title: 'Stok', index: 1),
+              ]
+            : [_buildTabButton(title: 'Stok', index: 1)],
       ),
     );
   }
@@ -1021,9 +1174,13 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
     if (!mounted || saved != true) return;
 
     // Backend mengurangi stok saat catatan penggunaan berhasil dibuat.
-    // Ambil ulang stok agar jumlah dan status stok rendah langsung mutakhir.
+    // Segarkan stok dan riwayat agar kedua tampilan mengikuti data server.
     _hasRequestedStocks = false;
-    await _loadStoks(refresh: true);
+    _hasRequestedPenggunaan = false;
+    await Future.wait([
+      _loadStoks(refresh: true),
+      _loadPenggunaanOperasional(refresh: true),
+    ]);
 
     if (!mounted) return;
     ScaffoldMessenger.of(context)
@@ -1264,7 +1421,18 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
           ),
         ),
 
-        const SizedBox(height: 10),
+        const SizedBox(height: 18),
+
+        PenggunaanOperasionalHistoryPanel(
+          controller: _penggunaanController,
+          onRefresh: () {
+            _hasRequestedPenggunaan = false;
+            _loadPenggunaanOperasional(refresh: true);
+          },
+          onLoadMore: _loadMorePenggunaanOperasional,
+        ),
+
+        const SizedBox(height: 12),
 
         // Add stock button
         SizedBox(
