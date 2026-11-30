@@ -144,11 +144,15 @@ class KaryawanController extends ChangeNotifier {
     }
   }
 
+  /// Memperbarui data karyawan dan meneruskan status aktif/nonaktif ke service.
+  ///
+  /// [isActive] bersifat opsional agar pemanggilan lama tetap kompatibel.
   Future<UserModel?> updateEmployee({
     required int id,
     required String nama,
     required String username,
     String? password,
+    bool? isActive,
   }) async {
     if (_isSubmitting) return null;
 
@@ -162,6 +166,7 @@ class KaryawanController extends ChangeNotifier {
         nama: nama,
         username: username,
         password: password,
+        isActive: isActive,
       );
 
       _employees = _employees.map((employee) {

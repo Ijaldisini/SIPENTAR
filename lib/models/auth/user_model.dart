@@ -3,18 +3,24 @@ class UserModel {
   final String nama;
   final String username;
   final String role;
+  final bool isActive;
 
   const UserModel({
     required this.id,
     required this.nama,
     required this.username,
     required this.role,
+    this.isActive = true,
   });
 
-  // Mengubah JSON menjadi UserModel
+  /// Mengubah JSON pengguna menjadi UserModel.
+  ///
+  /// Backend mengirim `is_active` sebagai boolean. Jika field belum tersedia
+  /// pada response lama, status default `true` dipakai agar pemanggilan model
+  /// yang sudah ada tetap kompatibel. Jika field hadir dengan tipe selain
+  /// boolean, parsing ditolak agar status akun tidak ditafsirkan secara keliru.
   factory UserModel.fromJson(Map<String, dynamic> json) {
     final rawId = json['id'];
-
     final id = rawId is int ? rawId : int.tryParse(rawId?.toString() ?? '');
 
     if (id == null) {
@@ -29,6 +35,21 @@ class UserModel {
       throw const FormatException('Format data pengguna tidak valid.');
     }
 
-    return UserModel(id: id, nama: nama, username: username, role: role);
+    var isActive = true;
+    if (json.containsKey('is_active')) {
+      final rawIsActive = json['is_active'];
+      if (rawIsActive is! bool) {
+        throw const FormatException('Status aktif pengguna tidak valid.');
+      }
+      isActive = rawIsActive;
+    }
+
+    return UserModel(
+      id: id,
+      nama: nama,
+      username: username,
+      role: role,
+      isActive: isActive,
+    );
   }
 }

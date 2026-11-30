@@ -71,12 +71,6 @@ class _KesehatanViewState extends State<KesehatanView> {
     });
   }
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
-    );
-  }
-
   int get _normalCount =>
       _diagnosisController.diagnoses.where((item) => item.isSehat).length;
 

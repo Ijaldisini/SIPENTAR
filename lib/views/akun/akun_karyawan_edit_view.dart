@@ -213,6 +213,7 @@ class _AkunKaryawanEditViewState extends State<AkunKaryawanEditView> {
       password: _passwordController.text.isEmpty
           ? null
           : _passwordController.text,
+      isActive: _status == 'Aktif',
     );
 
     if (!mounted) return;
@@ -235,6 +236,7 @@ class _AkunKaryawanEditViewState extends State<AkunKaryawanEditView> {
       'name': updatedUser.nama,
       'username': updatedUser.username,
       'role': updatedUser.role,
+      'status': updatedUser.isActive ? 'Aktif' : 'Nonaktif',
     };
 
     Navigator.pop(context, updatedEmployee);

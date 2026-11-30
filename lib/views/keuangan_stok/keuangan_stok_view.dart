@@ -5,7 +5,9 @@ import 'transaction_form_view.dart';
 import 'kalkulasi_hpp_view.dart';
 import 'pembagian_kas_view.dart';
 import 'laporan_keuangan_view.dart';
+import 'penggunaan_operasional_form_view.dart';
 import '../widgets/bottom_navigation.dart';
+import '../../controllers/penggunaan_operasional/penggunaan_operasional_controller.dart';
 import '../../controllers/stok/stok_controller.dart';
 import '../../models/stok/stok_model.dart';
 import '../../controllers/transaksi_keuangan/transaksi_keuangan_controller.dart';
@@ -32,6 +34,7 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
   // Stok Controller
   late final StokController _stokController;
   late final TransaksiKeuanganController _transaksiController;
+  late final PenggunaanOperasionalController _penggunaanController;
 
   bool _hasRequestedStocks = false;
   bool _hasRequestedTransactions = false;
@@ -65,6 +68,8 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
 
     _transaksiController = TransaksiKeuanganController();
     _transaksiController.addListener(_onTransaksiControllerChanged);
+
+    _penggunaanController = PenggunaanOperasionalController();
 
     // Ambil data stok dan transaksi ketika halaman dibuka.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -173,6 +178,8 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
 
     _transaksiController.removeListener(_onTransaksiControllerChanged);
     _transaksiController.dispose();
+
+    _penggunaanController.dispose();
 
     super.dispose();
   }
@@ -980,6 +987,52 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
     await _loadStoks(refresh: true);
   }
 
+  Future<void> _openPenggunaanOperasionalForm() async {
+    if (_stokController.stoks.isEmpty && !_stokController.isLoading) {
+      await _loadStoks(refresh: true);
+    }
+
+    if (!mounted) return;
+
+    final stocks = _stokController.stoks;
+    if (stocks.isEmpty) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Tambahkan stok terlebih dahulu sebelum mencatat penggunaan.',
+            ),
+          ),
+        );
+      return;
+    }
+
+    _penggunaanController.clearError();
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => PenggunaanOperasionalFormView(
+          controller: _penggunaanController,
+          stoks: stocks,
+        ),
+      ),
+    );
+
+    if (!mounted || saved != true) return;
+
+    // Backend mengurangi stok saat catatan penggunaan berhasil dibuat.
+    // Ambil ulang stok agar jumlah dan status stok rendah langsung mutakhir.
+    _hasRequestedStocks = false;
+    await _loadStoks(refresh: true);
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(content: Text('Penggunaan stok berhasil dicatat.')),
+      );
+  }
+
   Future<void> _confirmDeleteStock(StokModel stok) async {
     if (_deletingStockIds.contains(stok.id)) return;
 
@@ -1184,6 +1237,34 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
           ),
 
         const SizedBox(height: 2),
+
+        // Catat penggunaan stok operasional.
+        SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: ElevatedButton.icon(
+            onPressed: _stokController.stoks.isEmpty
+                ? null
+                : _openPenggunaanOperasionalForm,
+            icon: const Icon(Icons.remove_circle_outline_rounded, size: 20),
+            label: const Text(
+              'Catat penggunaan stok',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: primaryColor,
+              foregroundColor: Colors.white,
+              disabledBackgroundColor: const Color(0xFFB8C2AC),
+              disabledForegroundColor: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 10),
 
         // Add stock button
         SizedBox(

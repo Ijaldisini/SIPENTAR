@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../controllers/akun/karyawan_controller.dart';
 import 'akun_karyawan_edit_view.dart';
+import 'widgets/employee_status_badge.dart';
 
 class AkunKaryawanDetailView extends StatefulWidget {
   const AkunKaryawanDetailView({
@@ -38,7 +39,7 @@ class _AkunKaryawanDetailViewState extends State<AkunKaryawanDetailView> {
       'name': user.nama,
       'username': user.username,
       'role': user.role,
-      'status': '-',
+      'status': user.isActive ? 'Aktif' : 'Nonaktif',
     };
   }
 
@@ -304,24 +305,7 @@ class _AkunKaryawanDetailViewState extends State<AkunKaryawanDetailView> {
                                 ],
                               ),
                             ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 11,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Text(
-                                status,
-                                style: GoogleFonts.inter(
-                                  color: primaryColor,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
+                            EmployeeStatusBadge(isActive: status == 'Aktif'),
                           ],
                         ),
                       ),

@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../controllers/auth/auth_controller.dart';
 import '../../controllers/dashboard/dashboard_controller.dart';
+import '../../controllers/notifikasi/notifikasi_controller.dart';
 import '../../models/auth/user_model.dart';
 import '../widgets/bottom_navigation.dart';
+import '../widgets/dashboard_notification_badge.dart';
 
 class DashboardView extends StatefulWidget {
   const DashboardView({super.key});
@@ -22,6 +26,7 @@ class _DashboardViewState extends State<DashboardView> {
 
   late final AuthController _authController;
   late final DashboardController _dashboardController;
+  late final NotifikasiController _notifikasiController;
 
   bool _isRestoringSession = true;
   String? _sessionError;
@@ -34,6 +39,7 @@ class _DashboardViewState extends State<DashboardView> {
     super.initState();
     _authController = AuthController();
     _dashboardController = DashboardController();
+    _notifikasiController = NotifikasiController();
     _initializeDashboard();
   }
 
@@ -61,6 +67,11 @@ class _DashboardViewState extends State<DashboardView> {
       }
 
       _currentRole = user.role.trim().toLowerCase();
+
+      // Badge hanya mengambil data setelah sesi pengguna terverifikasi.
+      // Request berjalan paralel dan tidak menahan pemuatan kartu Dashboard.
+      unawaited(_notifikasiController.loadNotifikasis());
+
       await _dashboardController.loadDashboard(role: _currentRole!);
     } catch (_) {
       if (mounted) {
@@ -82,13 +93,25 @@ class _DashboardViewState extends State<DashboardView> {
       await _initializeDashboard();
       return;
     }
-    await _dashboardController.refreshDashboard();
+    await Future.wait<bool>([
+      _dashboardController.refreshDashboard(),
+      _notifikasiController.refreshNotifikasis(),
+    ]);
+  }
+
+  Future<void> _openNotifications() async {
+    await Navigator.pushNamed(context, '/notifikasi');
+    if (!mounted) return;
+
+    // Perbarui jumlah setelah halaman notifikasi ditutup.
+    await _notifikasiController.refreshNotifikasis();
   }
 
   @override
   void dispose() {
     _authController.dispose();
     _dashboardController.dispose();
+    _notifikasiController.dispose();
     super.dispose();
   }
 
@@ -174,17 +197,15 @@ class _DashboardViewState extends State<DashboardView> {
               ],
             ),
           ),
-          IconButton(
-            onPressed: () {
-              Navigator.pushNamed(context, '/notifikasi');
+          AnimatedBuilder(
+            animation: _notifikasiController,
+            builder: (context, _) {
+              return DashboardNotificationBadge(
+                count: _notifikasiController.totalNotifikasi,
+                hasLoaded: _notifikasiController.hasLoaded,
+                onPressed: _openNotifications,
+              );
             },
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints.tightFor(width: 34, height: 34),
-            icon: const Icon(
-              Icons.notifications_none_rounded,
-              color: Colors.white,
-              size: 23,
-            ),
           ),
         ],
       ),

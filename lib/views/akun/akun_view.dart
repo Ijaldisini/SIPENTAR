@@ -7,6 +7,7 @@ import '../widgets/bottom_navigation.dart';
 import 'akun_karyawan_tambah_view.dart';
 import 'akun_karyawan_detail_view.dart';
 import 'akun_pribadi_detail_view.dart';
+import 'widgets/employee_status_badge.dart';
 
 class AkunView extends StatefulWidget {
   const AkunView({super.key});
@@ -566,6 +567,15 @@ class _AkunViewState extends State<AkunView> {
                 ),
               ),
 
+              const SizedBox(width: 8),
+
+              EmployeeStatusBadge(
+                isActive: employee['status'] == 'Aktif',
+                compact: true,
+              ),
+
+              const SizedBox(width: 4),
+
               const Icon(
                 Icons.chevron_right_rounded,
                 color: primaryColor,
@@ -705,7 +715,7 @@ class _AkunViewState extends State<AkunView> {
             'name': user.nama,
             'username': user.username,
             'role': user.role,
-            'status': '-',
+            'status': user.isActive ? 'Aktif' : 'Nonaktif',
           };
 
           return Padding(

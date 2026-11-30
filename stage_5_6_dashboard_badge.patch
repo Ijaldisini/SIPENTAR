@@ -1,0 +1,78 @@
+diff --git a/lib/views/dashboard/dashboard_view.dart b/lib/views/dashboard/dashboard_view.dart
+--- a/lib/views/dashboard/dashboard_view.dart
++++ b/lib/views/dashboard/dashboard_view.dart
+@@ -1,6 +1,8 @@
+ import 'package:flutter/material.dart';
+ 
+ import '../../controllers/auth/auth_controller.dart';
+ import '../../controllers/dashboard/dashboard_controller.dart';
++import '../../controllers/notifikasi/notifikasi_controller.dart';
+ import '../../models/auth/user_model.dart';
+ import '../widgets/bottom_navigation.dart';
++import '../widgets/dashboard_notification_badge.dart';
+@@ -22,5 +24,6 @@
+ 
+   late final AuthController _authController;
+   late final DashboardController _dashboardController;
++  late final NotifikasiController _notifikasiController;
+ 
+   bool _isRestoringSession = true;
+@@ -34,5 +37,6 @@
+     super.initState();
+     _authController = AuthController();
+     _dashboardController = DashboardController();
++    _notifikasiController = NotifikasiController();
+     _initializeDashboard();
+   }
+@@ -62,4 +66,7 @@
+       }
+ 
+       _currentRole = user.role.trim().toLowerCase();
+-      await _dashboardController.loadDashboard(role: _currentRole!);
++      await Future.wait([
++        _dashboardController.loadDashboard(role: _currentRole!),
++        _notifikasiController.loadNotifikasis(),
++      ]);
+@@ -82,4 +88,7 @@
+       await _initializeDashboard();
+       return;
+     }
+-    await _dashboardController.refreshDashboard();
++    await Future.wait([
++      _dashboardController.refreshDashboard(),
++      _notifikasiController.refreshNotifikasis(),
++    ]);
+@@ -89,5 +98,6 @@
+   void dispose() {
+     _authController.dispose();
+     _dashboardController.dispose();
++    _notifikasiController.dispose();
+     super.dispose();
+   }
+@@ -177,12 +187,14 @@
+-          IconButton(
+-            onPressed: () {
+-              Navigator.pushNamed(context, '/notifikasi');
+-            },
+-            padding: EdgeInsets.zero,
+-            constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+-            icon: const Icon(
+-              Icons.notifications_none_rounded,
+-              color: Colors.white,
+-              size: 23,
+-            ),
+-          ),
++          AnimatedBuilder(
++            animation: _notifikasiController,
++            builder: (context, _) {
++              return DashboardNotificationBadge(
++                count: _notifikasiController.totalNotifikasi,
++                hasLoaded: _notifikasiController.hasLoaded,
++                onPressed: () async {
++                  await Navigator.pushNamed(context, '/notifikasi');
++                  if (!mounted) return;
++                  await _notifikasiController.refreshNotifikasis();
++                },
++              );
++            },
++          ),
