@@ -149,7 +149,7 @@ class _TransactionFormViewState extends State<TransactionFormView> {
             child: _buildHeader(context),
           ),
           Positioned(
-            top: 104,
+            top: 112,
             left: 0,
             right: 0,
             bottom: 0,
@@ -218,31 +218,49 @@ class _TransactionFormViewState extends State<TransactionFormView> {
       color: primaryColor,
       padding: EdgeInsets.fromLTRB(
         24,
-        MediaQuery.paddingOf(context).top + 28,
+        MediaQuery.paddingOf(context).top + 4,
         24,
         0,
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          InkWell(
-            onTap: () => Navigator.pop(context),
-            borderRadius: BorderRadius.circular(50),
-            child: const Padding(
-              padding: EdgeInsets.only(right: 12, top: 4, bottom: 4),
-              child: Icon(
-                Icons.arrow_back_rounded,
-                color: Colors.white,
-                size: 24,
+          Row(
+            children: [
+              InkWell(
+                onTap: () => Navigator.pop(context),
+                borderRadius: BorderRadius.circular(50),
+                child: const Padding(
+                  padding: EdgeInsets.only(right: 8, top: 4, bottom: 4),
+                  child: Icon(
+                    Icons.arrow_back_rounded,
+                    color: Colors.white,
+                    size: 24,
+                  ),
+                ),
               ),
-            ),
+              const SizedBox(width: 4),
+              const Text(
+                'Catat transaksi',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 24,
+                  height: 1.2,
+                  fontWeight: FontWeight.w700,
+                  fontFamily: 'Inter',
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 4),
+          const SizedBox(height: 6),
           const Text(
-            'Catat transaksi',
+            'Simpan setiap arus kas usahamu.',
             style: TextStyle(
               color: Colors.white,
-              fontSize: 24,
-              fontWeight: FontWeight.w700,
+              fontSize: 13,
+              height: 1.4,
+              fontWeight: FontWeight.w400,
+              fontFamily: 'Inter',
             ),
           ),
         ],
@@ -323,7 +341,7 @@ class _TransactionFormViewState extends State<TransactionFormView> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
                 color: softColor,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(14),
                 border: fieldState.hasError
                     ? Border.all(color: const Color(0xFFAE4E3D))
                     : null,
@@ -390,7 +408,7 @@ class _TransactionFormViewState extends State<TransactionFormView> {
         const SizedBox(height: 8),
         InkWell(
           onTap: _controller.isSubmitting ? null : _selectDate,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           child: Container(
             height: 56,
             width: double.infinity,
@@ -399,7 +417,7 @@ class _TransactionFormViewState extends State<TransactionFormView> {
             decoration: BoxDecoration(
               color: Colors.white,
               border: Border.all(color: borderColor),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -598,15 +616,15 @@ class _TransactionFormViewState extends State<TransactionFormView> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       enabledBorder: OutlineInputBorder(
         borderSide: const BorderSide(color: borderColor, width: 1),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
       ),
       focusedBorder: OutlineInputBorder(
         borderSide: const BorderSide(color: primaryColor, width: 1.5),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
       ),
       border: OutlineInputBorder(
         borderSide: const BorderSide(color: borderColor),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
       ),
     );
   }
@@ -634,7 +652,7 @@ class _TransactionFormViewState extends State<TransactionFormView> {
                   ),
                   child: const Text(
                     'Batal',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                   ),
                 ),
               ),
@@ -666,7 +684,7 @@ class _TransactionFormViewState extends State<TransactionFormView> {
                       : const Text(
                           'Simpan',
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: 14,
                             fontWeight: FontWeight.w700,
                           ),
                         ),

@@ -35,7 +35,6 @@ class _KesehatanUnggahFotoViewState extends State<KesehatanUnggahFotoView> {
 
   final BudidayaController _budidayaController = BudidayaController();
   final DiagnosisController _diagnosisController = DiagnosisController();
-  final TextEditingController noteController = TextEditingController();
 
   int? _selectedBudidayaId;
   File? daunFoto;
@@ -56,7 +55,6 @@ class _KesehatanUnggahFotoViewState extends State<KesehatanUnggahFotoView> {
 
   @override
   void dispose() {
-    noteController.dispose();
     _budidayaController.dispose();
     _diagnosisController.dispose();
     super.dispose();
@@ -211,7 +209,7 @@ class _KesehatanUnggahFotoViewState extends State<KesehatanUnggahFotoView> {
             daunDiagnosis: _daunDiagnosis!,
             batangDiagnosis: _batangDiagnosis!,
             batchName: batchLabel,
-            catatanGejala: noteController.text.trim(),
+            catatanGejala: '',
           ),
         ),
       );
@@ -267,7 +265,7 @@ class _KesehatanUnggahFotoViewState extends State<KesehatanUnggahFotoView> {
                     'Deteksi tanaman',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 20,
+                      fontSize: 22,
                       fontWeight: FontWeight.w700,
                       fontFamily: 'Inter',
                     ),
@@ -283,7 +281,7 @@ class _KesehatanUnggahFotoViewState extends State<KesehatanUnggahFotoView> {
                   borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                 ),
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+                  padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -347,43 +345,6 @@ class _KesehatanUnggahFotoViewState extends State<KesehatanUnggahFotoView> {
                       const SizedBox(height: 8),
                       _buildBudidayaDropdown(),
                       const SizedBox(height: 18),
-                      const Text(
-                        'Catatan gejala (opsional)',
-                        style: TextStyle(
-                          color: textColor,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          fontFamily: 'Inter',
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: noteController,
-                        enabled: !isSubmitting,
-                        maxLines: 2,
-                        decoration: InputDecoration(
-                          hintText: 'Tuliskan gejala tanaman...',
-                          contentPadding: const EdgeInsets.all(16),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(
-                              color: Color(0xFFB7C4A5),
-                            ),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(
-                              color: Color(0xFFB7C4A5),
-                            ),
-                          ),
-                        ),
-                        style: const TextStyle(
-                          color: textColor,
-                          fontSize: 13,
-                          fontFamily: 'Inter',
-                        ),
-                      ),
-                      const SizedBox(height: 16),
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(14),

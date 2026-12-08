@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../controllers/stok/stok_controller.dart';
 import '../../models/stok/stok_model.dart';
@@ -7,11 +8,7 @@ class StockFormView extends StatefulWidget {
   final StokController stokController;
   final StokModel? stok;
 
-  const StockFormView({
-    super.key,
-    required this.stokController,
-    this.stok,
-  });
+  const StockFormView({super.key, required this.stokController, this.stok});
 
   @override
   State<StockFormView> createState() => _StockFormViewState();
@@ -21,8 +18,13 @@ class _StockFormViewState extends State<StockFormView> {
   static const Color primaryColor = Color(0xFF6E8649);
   static const Color textColor = Color(0xFF26351F);
   static const Color borderColor = Color(0xFFB7C4A5);
+  static const Color mutedColor = Color(0xFF70786B);
+  static const Color softColor = Color(0xFFF1F5E9);
+  static const Color warningColor = Color(0xFF8C5B16);
+  static const Color warningBackground = Color(0xFFFFF5DF);
 
   final List<String> categories = ['Nutrisi', 'Media tanam', 'Benih'];
+
   final List<String> units = ['Liter', 'Lembar', 'Pak'];
 
   late final TextEditingController nameController;
@@ -36,6 +38,7 @@ class _StockFormViewState extends State<StockFormView> {
 
   double get quantityValue => _parseNumber(quantityController.text) ?? 0;
   double get minimumValue => _parseNumber(minimumController.text) ?? 0;
+
   bool get isBelowMinimum => quantityValue <= minimumValue;
 
   @override
@@ -53,14 +56,16 @@ class _StockFormViewState extends State<StockFormView> {
     }
 
     nameController = TextEditingController(text: stok?.namaBahan ?? '');
+
     quantityController = TextEditingController(
       text: stok == null ? '' : _formatNumber(stok.jumlahStok),
     );
+
     minimumController = TextEditingController(
       text: stok == null ? '' : _formatNumber(stok.batasMinimum),
     );
 
-    selectedCategory = stok?.kategori ?? categories.first;
+    selectedCategory = stok?.kategori ?? 'Benih';
     selectedUnit = stok?.satuan ?? units.last;
 
     widget.stokController.addListener(_onControllerChanged);
@@ -175,137 +180,231 @@ class _StockFormViewState extends State<StockFormView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: primaryColor,
-      resizeToAvoidBottomInset: true,
-      body: Stack(
-        children: [
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 160,
-            child: _buildHeader(context),
-          ),
-          Positioned(
-            top: 104,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-              ),
-              child: Column(
-                children: [
-                  Expanded(
-                    child: SingleChildScrollView(
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildTextField(
-                            label: 'Nama stok',
-                            controller: nameController,
-                            textCapitalization: TextCapitalization.words,
-                          ),
-                          const SizedBox(height: 16),
-                          _buildDropdownField(
-                            label: 'Kategori',
-                            value: selectedCategory,
-                            items: categories,
-                            onChanged: (value) {
-                              if (value == null) return;
-                              setState(() => selectedCategory = value);
-                            },
-                          ),
-                          const SizedBox(height: 16),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: _buildTextField(
-                                  label: 'Jumlah tersedia',
-                                  controller: quantityController,
-                                  keyboardType:
-                                      const TextInputType.numberWithOptions(
-                                        decimal: true,
-                                      ),
-                                  onChanged: (_) => setState(() {}),
-                                ),
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: _buildDropdownField(
-                                  label: 'Satuan',
-                                  value: selectedUnit,
-                                  items: units,
-                                  onChanged: (value) {
-                                    if (value == null) return;
-                                    setState(() => selectedUnit = value);
-                                  },
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-                          _buildTextField(
-                            label: 'Batas minimum stok',
-                            controller: minimumController,
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            onChanged: (_) => setState(() {}),
-                          ),
-                          const SizedBox(height: 16),
-                          _buildStockNotice(),
-                        ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+        systemNavigationBarColor: Colors.white,
+        systemNavigationBarDividerColor: Colors.white,
+        systemNavigationBarIconBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: primaryColor,
+        resizeToAvoidBottomInset: true,
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            final screenWidth = constraints.maxWidth;
+            final screenHeight = constraints.maxHeight;
+            final scale = (screenWidth / 412).clamp(0.85, 1.15).toDouble();
+            final horizontalPadding = (24 * scale).clamp(18.0, 28.0).toDouble();
+            final panelTop = (104 * scale).clamp(92.0, 120.0).toDouble();
+            final fieldHeight = (56 * scale).clamp(52.0, 60.0).toDouble();
+            final labelSize = (13 * scale).clamp(12.0, 14.0).toDouble();
+            final isShortScreen = screenHeight < 680;
+
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                const Positioned.fill(child: ColoredBox(color: primaryColor)),
+
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: panelTop + 56 * scale,
+                  child: _buildHeader(
+                    scale: scale,
+                    horizontalPadding: horizontalPadding,
+                  ),
+                ),
+
+                Positioned(
+                  top: panelTop,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(28),
                       ),
                     ),
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: SingleChildScrollView(
+                            keyboardDismissBehavior:
+                                ScrollViewKeyboardDismissBehavior.onDrag,
+                            physics: const BouncingScrollPhysics(),
+                            padding: EdgeInsets.fromLTRB(
+                              horizontalPadding,
+                              (28 * scale).clamp(22.0, 32.0).toDouble(),
+                              horizontalPadding,
+                              20 * scale,
+                            ),
+                            child: Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 600,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    _buildTextField(
+                                      label: 'Nama stok',
+                                      controller: nameController,
+                                      fieldHeight: fieldHeight,
+                                      labelSize: labelSize,
+                                      textCapitalization:
+                                          TextCapitalization.words,
+                                    ),
+
+                                    SizedBox(height: 16 * scale),
+
+                                    _buildDropdownField(
+                                      label: 'Kategori',
+                                      value: selectedCategory,
+                                      items: categories,
+                                      fieldHeight: fieldHeight,
+                                      labelSize: labelSize,
+                                      onChanged: (value) {
+                                        if (value == null) return;
+                                        setState(() {
+                                          selectedCategory = value;
+                                        });
+                                      },
+                                    ),
+
+                                    SizedBox(height: 16 * scale),
+
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Expanded(
+                                          child: _buildTextField(
+                                            label: 'Jumlah tersedia',
+                                            controller: quantityController,
+                                            fieldHeight: fieldHeight,
+                                            labelSize: labelSize,
+                                            keyboardType:
+                                                const TextInputType.numberWithOptions(
+                                                  decimal: true,
+                                                ),
+                                            onChanged: (_) => setState(() {}),
+                                          ),
+                                        ),
+                                        SizedBox(width: 16 * scale),
+                                        Expanded(
+                                          child: _buildDropdownField(
+                                            label: 'Satuan',
+                                            value: selectedUnit,
+                                            items: units,
+                                            fieldHeight: fieldHeight,
+                                            labelSize: labelSize,
+                                            onChanged: (value) {
+                                              if (value == null) return;
+                                              setState(() {
+                                                selectedUnit = value;
+                                              });
+                                            },
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+
+                                    SizedBox(height: 16 * scale),
+
+                                    _buildTextField(
+                                      label: 'Batas minimum stok',
+                                      controller: minimumController,
+                                      fieldHeight: fieldHeight,
+                                      labelSize: labelSize,
+                                      keyboardType:
+                                          const TextInputType.numberWithOptions(
+                                            decimal: true,
+                                          ),
+                                      onChanged: (_) => setState(() {}),
+                                    ),
+
+                                    SizedBox(height: 16 * scale),
+
+                                    _buildStockNotice(scale: scale),
+
+                                    if (isShortScreen)
+                                      SizedBox(height: 8 * scale),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        _buildBottomButtons(
+                          horizontalPadding: horizontalPadding,
+                          scale: scale,
+                        ),
+                      ],
+                    ),
                   ),
-                  _buildBottomButtons(context),
-                ],
-              ),
-            ),
-          ),
-        ],
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader({
+    required double scale,
+    required double horizontalPadding,
+  }) {
     return Container(
       color: primaryColor,
       padding: EdgeInsets.fromLTRB(
-        24,
-        MediaQuery.paddingOf(context).top + 28,
-        24,
+        horizontalPadding,
+        6 * scale,
+        horizontalPadding,
         0,
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          InkWell(
-            onTap: () => Navigator.pop(context),
-            borderRadius: BorderRadius.circular(50),
-            child: const Padding(
-              padding: EdgeInsets.only(right: 12, top: 4, bottom: 4),
-              child: Icon(
-                Icons.arrow_back_rounded,
-                color: Colors.white,
-                size: 24,
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => Navigator.pop(context),
+              borderRadius: BorderRadius.circular(50),
+              child: Padding(
+                padding: EdgeInsets.only(
+                  right: 10 * scale,
+                  top: 5 * scale,
+                  bottom: 5 * scale,
+                ),
+                child: Icon(
+                  Icons.arrow_back_rounded,
+                  color: Colors.white,
+                  size: 24 * scale,
+                ),
               ),
             ),
           ),
-          const SizedBox(width: 4),
-          Text(
-            isEdit ? 'Edit stok' : 'Tambah stok',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 24,
-              fontWeight: FontWeight.w700,
+          SizedBox(width: 2 * scale),
+          Expanded(
+            child: Text(
+              isEdit ? 'Edit stok' : 'Tambah stok',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 24 * scale,
+                fontWeight: FontWeight.w700,
+                height: 1.2,
+                fontFamily: 'Inter',
+              ),
             ),
           ),
         ],
@@ -316,6 +415,8 @@ class _StockFormViewState extends State<StockFormView> {
   Widget _buildTextField({
     required String label,
     required TextEditingController controller,
+    required double fieldHeight,
+    required double labelSize,
     TextInputType? keyboardType,
     TextCapitalization textCapitalization = TextCapitalization.none,
     ValueChanged<String>? onChanged,
@@ -323,10 +424,10 @@ class _StockFormViewState extends State<StockFormView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildLabel(label),
+        _buildLabel(label, fontSize: labelSize),
         const SizedBox(height: 8),
         SizedBox(
-          height: 56,
+          height: fieldHeight,
           child: TextField(
             controller: controller,
             keyboardType: keyboardType,
@@ -338,6 +439,7 @@ class _StockFormViewState extends State<StockFormView> {
               color: textColor,
               fontSize: 14,
               fontWeight: FontWeight.w400,
+              fontFamily: 'Inter',
             ),
             decoration: _inputDecoration(),
           ),
@@ -350,15 +452,17 @@ class _StockFormViewState extends State<StockFormView> {
     required String label,
     required String value,
     required List<String> items,
+    required double fieldHeight,
+    required double labelSize,
     required ValueChanged<String?> onChanged,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildLabel(label),
+        _buildLabel(label, fontSize: labelSize),
         const SizedBox(height: 8),
         SizedBox(
-          height: 56,
+          height: fieldHeight,
           child: DropdownButtonFormField<String>(
             initialValue: value,
             isExpanded: true,
@@ -372,12 +476,17 @@ class _StockFormViewState extends State<StockFormView> {
               color: textColor,
               fontSize: 14,
               fontWeight: FontWeight.w400,
+              fontFamily: 'Inter',
             ),
             items: items
                 .map(
                   (item) => DropdownMenuItem<String>(
                     value: item,
-                    child: Text(item),
+                    child: Text(
+                      item,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 )
                 .toList(),
@@ -388,13 +497,14 @@ class _StockFormViewState extends State<StockFormView> {
     );
   }
 
-  Widget _buildLabel(String label) {
+  Widget _buildLabel(String label, {required double fontSize}) {
     return Text(
       label,
-      style: const TextStyle(
+      style: TextStyle(
         color: textColor,
-        fontSize: 13,
+        fontSize: fontSize,
         fontWeight: FontWeight.w600,
+        fontFamily: 'Inter',
       ),
     );
   }
@@ -419,24 +529,33 @@ class _StockFormViewState extends State<StockFormView> {
     );
   }
 
-  Widget _buildStockNotice() {
+  Widget _buildStockNotice({required double scale}) {
     final isLow = isBelowMinimum;
     final unit = selectedUnit.toLowerCase();
+    final quantityText = quantityController.text.trim().isEmpty
+        ? '0'
+        : quantityController.text.trim();
+    final minimumText = minimumController.text.trim().isEmpty
+        ? '0'
+        : minimumController.text.trim();
 
-    final backgroundColor = isLow
-        ? const Color(0xFFFFF5DF)
-        : const Color(0xFFF1F5E9);
-    final noticeColor = isLow ? const Color(0xFF8C5B16) : primaryColor;
+    final backgroundColor = isLow ? warningBackground : softColor;
+    final noticeColor = isLow ? warningColor : primaryColor;
+
     final title = isLow
         ? 'Stok berada di bawah batas minimum'
         : 'Notifikasi stok otomatis';
+
     final description = isLow
-        ? 'Tersedia ${quantityController.text.isEmpty ? '0' : quantityController.text} $unit dari batas minimum ${minimumController.text.isEmpty ? '0' : minimumController.text} $unit. Segera lakukan pengadaan.'
-        : 'Peringatan muncul saat jumlah tersedia mencapai atau di bawah ${minimumController.text.isEmpty ? '0' : minimumController.text} $unit.';
+        ? 'Tersedia $quantityText $unit dari batas minimum '
+              '$minimumText $unit. Segera lakukan pengadaan.'
+        : 'Peringatan muncul saat jumlah tersedia mencapai atau di bawah '
+              '$minimumText $unit.';
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
+      constraints: BoxConstraints(minHeight: 74 * scale),
+      padding: EdgeInsets.all(14 * scale),
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(16),
@@ -444,8 +563,12 @@ class _StockFormViewState extends State<StockFormView> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline_rounded, color: noticeColor, size: 20),
-          const SizedBox(width: 12),
+          Icon(
+            Icons.info_outline_rounded,
+            color: noticeColor,
+            size: 20 * scale,
+          ),
+          SizedBox(width: 12 * scale),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -454,18 +577,20 @@ class _StockFormViewState extends State<StockFormView> {
                   title,
                   style: TextStyle(
                     color: isLow ? noticeColor : textColor,
-                    fontSize: 13,
+                    fontSize: 13 * scale,
                     fontWeight: FontWeight.w600,
+                    fontFamily: 'Inter',
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4 * scale),
                 Text(
                   description,
                   style: TextStyle(
-                    color: isLow ? noticeColor : const Color(0xFF70786B),
-                    fontSize: 11,
+                    color: isLow ? noticeColor : mutedColor,
+                    fontSize: 11 * scale,
                     fontWeight: FontWeight.w400,
                     height: 1.4,
+                    fontFamily: 'Inter',
                   ),
                 ),
               ],
@@ -476,69 +601,92 @@ class _StockFormViewState extends State<StockFormView> {
     );
   }
 
-  Widget _buildBottomButtons(BuildContext context) {
+  Widget _buildBottomButtons({
+    required double horizontalPadding,
+    required double scale,
+  }) {
     final isSubmitting = widget.stokController.isSubmitting;
+    final buttonHeight = (56 * scale).clamp(50.0, 60.0).toDouble();
 
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-        child: Row(
-          children: [
-            Expanded(
-              child: SizedBox(
-                height: 56,
-                child: OutlinedButton(
-                  onPressed: isSubmitting ? null : () => Navigator.pop(context),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: primaryColor,
-                    side: const BorderSide(color: primaryColor, width: 1),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  child: const Text(
-                    'Batal',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: SizedBox(
-                height: 56,
-                child: ElevatedButton(
-                  onPressed: isSubmitting ? null : _saveStock,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryColor,
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor: primaryColor.withValues(alpha: 0.6),
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  child: isSubmitting
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2,
-                          ),
-                        )
-                      : const Text(
-                          'Simpan',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                          ),
+        padding: EdgeInsets.fromLTRB(
+          horizontalPadding,
+          12 * scale,
+          horizontalPadding,
+          20 * scale,
+        ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: buttonHeight,
+                    child: OutlinedButton(
+                      onPressed: isSubmitting
+                          ? null
+                          : () => Navigator.pop(context),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: primaryColor,
+                        side: const BorderSide(color: primaryColor, width: 1),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
                         ),
+                      ),
+                      child: Text(
+                        'Batal',
+                        style: TextStyle(
+                          fontSize: 16 * scale,
+                          fontWeight: FontWeight.w700,
+                          fontFamily: 'Inter',
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+                SizedBox(width: 10 * scale),
+                Expanded(
+                  child: SizedBox(
+                    height: buttonHeight,
+                    child: ElevatedButton(
+                      onPressed: isSubmitting ? null : _saveStock,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: primaryColor,
+                        foregroundColor: Colors.white,
+                        disabledBackgroundColor: primaryColor.withValues(
+                          alpha: 0.6,
+                        ),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: isSubmitting
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : Text(
+                              'Simpan',
+                              style: TextStyle(
+                                fontSize: 16 * scale,
+                                fontWeight: FontWeight.w700,
+                                fontFamily: 'Inter',
+                              ),
+                            ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

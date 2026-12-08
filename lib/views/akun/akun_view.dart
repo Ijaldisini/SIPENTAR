@@ -230,6 +230,7 @@ class _AkunViewState extends State<AkunView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
+      extendBody: true,
       body: Stack(
         children: [
           Container(width: double.infinity, height: 190, color: primaryColor),
@@ -278,7 +279,7 @@ class _AkunViewState extends State<AkunView> {
 
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+              padding: const EdgeInsets.fromLTRB(24, 32, 24, 0),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

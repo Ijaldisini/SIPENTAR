@@ -119,7 +119,7 @@ class _PembagianKasViewState extends State<PembagianKasView> {
             child: _buildHeader(context),
           ),
           Positioned(
-            top: 104,
+            top: 112,
             left: 0,
             right: 0,
             bottom: 0,
@@ -186,7 +186,7 @@ class _PembagianKasViewState extends State<PembagianKasView> {
       color: primaryColor,
       padding: EdgeInsets.fromLTRB(
         24,
-        MediaQuery.paddingOf(context).top + 28,
+        MediaQuery.paddingOf(context).top + 4,
         24,
         0,
       ),
@@ -278,8 +278,8 @@ class _PembagianKasViewState extends State<PembagianKasView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Total pemasukan',
+          Text(
+            'Omzet penjualan • ${_monthNames[_selectedDate.month - 1]} ${_selectedDate.year}',
             style: TextStyle(
               color: secondaryColor,
               fontSize: 12,
@@ -381,16 +381,16 @@ class _PembagianKasViewState extends State<PembagianKasView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Ringkasan alokasi kas',
+            'Atur pembagian kas',
             style: TextStyle(
               color: textColor,
-              fontSize: 16,
+              fontSize: 15,
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 4),
           const Text(
-            'Bagian pemasukan yang tercatat sebagai kas operasional',
+            'Nominal dihitung dari data pemasukan yang tercatat.',
             style: TextStyle(color: secondaryColor, fontSize: 11),
           ),
           const SizedBox(height: 16),
@@ -417,7 +417,7 @@ class _PembagianKasViewState extends State<PembagianKasView> {
           ),
           const SizedBox(height: 8),
           ClipRRect(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(18),
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 9,

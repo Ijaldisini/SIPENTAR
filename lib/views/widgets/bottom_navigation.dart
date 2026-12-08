@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -7,11 +9,8 @@ class BottomNavigation extends StatelessWidget {
   const BottomNavigation({super.key, required this.currentIndex});
 
   static const Color primaryColor = Color(0xFF6E8649);
-  static const Color backgroundColor = Color(0xFFE9EEE3);
   static const Color darkColor = Color(0xFF26351F);
 
-  // Halaman ini menjadi pintu masuk pengelolaan stok untuk semua role.
-  // Tab Keuangan di dalam halaman hanya ditampilkan kepada Pemilik.
   static const List<_NavigationItem> _items = [
     _NavigationItem(
       label: 'Beranda',
@@ -19,8 +18,8 @@ class BottomNavigation extends StatelessWidget {
       route: '/dashboard',
     ),
     _NavigationItem(
-      label: 'Stok',
-      icon: Icons.inventory_2_outlined,
+      label: 'Keuangan',
+      icon: Icons.account_balance_wallet_outlined,
       route: '/keuangan-stok',
     ),
     _NavigationItem(
@@ -49,72 +48,142 @@ class BottomNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.sizeOf(context).width;
+
+    final horizontalMargin = (screenWidth * 0.063).clamp(18.0, 26.0).toDouble();
+
+    final labelFontSize = screenWidth < 350 ? 8.5 : 10.0;
+
     return SafeArea(
       top: false,
-      child: Container(
-        height: 64,
-        margin: const EdgeInsets.fromLTRB(24, 8, 24, 10),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-        decoration: BoxDecoration(
-          color: backgroundColor,
-          borderRadius: BorderRadius.circular(50),
-        ),
-        child: Row(
-          children: List.generate(_items.length, (index) {
-            final item = _items[index];
-            final isSelected = currentIndex == index;
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(horizontalMargin, 8, horizontalMargin, 10),
 
-            return Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: Material(
-                  color: Colors.transparent,
-                  borderRadius: BorderRadius.circular(25),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(25),
-                    onTap: () => _navigateToPage(context, index),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? Colors.white.withValues(alpha: 0.75)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(25),
-                        border: isSelected
-                            ? Border.all(
-                                color: Colors.white.withValues(alpha: 0.6),
-                                width: 0.5,
-                              )
-                            : null,
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            item.icon,
-                            size: 21,
-                            color: isSelected ? primaryColor : darkColor,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            item.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.inter(
-                              color: isSelected ? primaryColor : darkColor,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(50),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.08),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(50),
+
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+
+              child: Container(
+                height: 64,
+
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+
+                decoration: BoxDecoration(
+                  color: const Color(0x1F6E8649),
+
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Colors.white.withValues(alpha: 0.24),
+                      Colors.white.withValues(alpha: 0.08),
+                    ],
+                  ),
+
+                  borderRadius: BorderRadius.circular(50),
+
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.30),
+                    width: 1,
                   ),
                 ),
+
+                child: Row(
+                  children: List.generate(_items.length, (index) {
+                    final item = _items[index];
+                    final isSelected = currentIndex == index;
+
+                    return Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 1),
+
+                        child: Material(
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(25),
+
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(25),
+
+                            onTap: () => _navigateToPage(context, index),
+
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              curve: Curves.easeInOut,
+                              height: 47,
+
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? Colors.white.withValues(alpha: 0.12)
+                                    : Colors.transparent,
+
+                                borderRadius: BorderRadius.circular(25),
+
+                                border: isSelected
+                                    ? Border.all(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.10,
+                                        ),
+                                        width: 0.5,
+                                      )
+                                    : null,
+                              ),
+
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+
+                                children: [
+                                  Icon(
+                                    item.icon,
+                                    size: 21,
+                                    color: isSelected
+                                        ? primaryColor
+                                        : darkColor,
+                                  ),
+
+                                  const SizedBox(height: 2),
+
+                                  Text(
+                                    item.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+
+                                    style: GoogleFonts.inter(
+                                      color: darkColor,
+                                      fontSize: labelFontSize,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ),
               ),
-            );
-          }),
+            ),
+          ),
         ),
       ),
     );

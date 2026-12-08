@@ -84,7 +84,7 @@ class _KesehatanRiwayatDetailViewState
                     'Detail diagnosis',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 20,
+                      fontSize: 22,
                       fontWeight: FontWeight.w700,
                       fontFamily: 'Inter',
                     ),
@@ -133,7 +133,7 @@ class _KesehatanRiwayatDetailViewState
     final meja = budidaya?.meja?.nomorMeja ?? budidaya?.mejaId;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 30),
+      padding: const EdgeInsets.fromLTRB(24, 28, 24, 30),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

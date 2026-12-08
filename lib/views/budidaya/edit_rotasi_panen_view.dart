@@ -274,7 +274,7 @@ class _EditRotasiPanenViewState extends State<EditRotasiPanenView> {
       body: Stack(
         children: [
           Positioned(
-            top: 0,
+            top: -16,
             left: 0,
             right: 0,
             height: 160,
@@ -353,7 +353,7 @@ class _EditRotasiPanenViewState extends State<EditRotasiPanenView> {
       color: primaryColor,
       padding: EdgeInsets.fromLTRB(
         24,
-        MediaQuery.paddingOf(context).top + 28,
+        MediaQuery.paddingOf(context).top,
         24,
         0,
       ),
@@ -374,7 +374,7 @@ class _EditRotasiPanenViewState extends State<EditRotasiPanenView> {
           const SizedBox(width: 4),
           const Expanded(
             child: Text(
-              'Edit data panen',
+              'Edit rotasi panen',
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 24,
@@ -469,7 +469,7 @@ class _EditRotasiPanenViewState extends State<EditRotasiPanenView> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildLabel('Budidaya'),
+            _buildLabel('Pilih batch budidaya'),
             const SizedBox(height: 8),
             if (_isLoadingOptions ||
                 _budidayaController.isLoading ||
@@ -534,7 +534,7 @@ class _EditRotasiPanenViewState extends State<EditRotasiPanenView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildLabel('Tanggal panen'),
+        _buildLabel('Tanggal rencana panen'),
         const SizedBox(height: 8),
         InkWell(
           onTap: selected == null ? null : _selectTanggalPanen,

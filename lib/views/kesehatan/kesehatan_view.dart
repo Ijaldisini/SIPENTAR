@@ -124,6 +124,7 @@ class _KesehatanViewState extends State<KesehatanView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
+      extendBody: true,
       body: Stack(
         children: [
           Container(color: primaryColor),
@@ -134,7 +135,7 @@ class _KesehatanViewState extends State<KesehatanView> {
                 SizedBox(
                   height: 112,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
+                    padding: const EdgeInsets.fromLTRB(24, 32, 24, 16),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -189,7 +190,7 @@ class _KesehatanViewState extends State<KesehatanView> {
                       animation: _diagnosisController,
                       builder: (context, _) {
                         return SingleChildScrollView(
-                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                          padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -312,7 +313,7 @@ class _KesehatanViewState extends State<KesehatanView> {
   Widget _buildStartButton(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: 52,
+      height: 56,
       child: ElevatedButton(
         onPressed: () {
           Navigator.push(

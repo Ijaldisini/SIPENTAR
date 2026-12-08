@@ -120,7 +120,7 @@ class _LaporanKeuanganViewState extends State<LaporanKeuanganView> {
             child: _buildHeader(context),
           ),
           Positioned(
-            top: 104,
+            top: 112,
             left: 0,
             right: 0,
             bottom: 0,
@@ -161,7 +161,7 @@ class _LaporanKeuanganViewState extends State<LaporanKeuanganView> {
       color: LaporanKeuanganView.primaryColor,
       padding: EdgeInsets.fromLTRB(
         24,
-        MediaQuery.paddingOf(context).top + 28,
+        MediaQuery.paddingOf(context).top + 4,
         24,
         0,
       ),
@@ -299,7 +299,7 @@ class _LaporanKeuanganViewState extends State<LaporanKeuanganView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Selisih pemasukan - pengeluaran',
+            'Surplus kas',
             style: TextStyle(
               color: LaporanKeuanganView.secondaryColor,
               fontSize: 12,
@@ -553,7 +553,7 @@ class _LaporanKeuanganViewState extends State<LaporanKeuanganView> {
             'Rincian laporan',
             style: TextStyle(
               color: LaporanKeuanganView.textColor,
-              fontSize: 17,
+              fontSize: 15,
               fontWeight: FontWeight.w700,
             ),
           ),

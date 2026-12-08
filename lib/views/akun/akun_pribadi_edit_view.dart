@@ -339,7 +339,7 @@ class _AkunPribadiEditViewState extends State<AkunPribadiEditView> {
         child: Stack(
           children: [
             Positioned.fill(
-              top: 104,
+              top: 128,
               child: Container(
                 decoration: const BoxDecoration(
                   color: Colors.white,

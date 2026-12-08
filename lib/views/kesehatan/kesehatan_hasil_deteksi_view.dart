@@ -93,7 +93,7 @@ class KesehatanHasilDeteksiView extends StatelessWidget {
                     'Hasil deteksi',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 20,
+                      fontSize: 22,
                       fontWeight: FontWeight.w700,
                       fontFamily: 'Inter',
                     ),
@@ -109,7 +109,7 @@ class KesehatanHasilDeteksiView extends StatelessWidget {
                   borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                 ),
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 30),
+                  padding: const EdgeInsets.fromLTRB(24, 28, 24, 30),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

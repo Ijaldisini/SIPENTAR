@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'stock_form_view.dart';
 import 'transaction_form_view.dart';
@@ -40,7 +41,6 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
 
   String stockSearchQuery = '';
 
-  // Stok Controller
   late final StokController _stokController;
   late final TransaksiKeuanganController _transaksiController;
   late final PenggunaanOperasionalController _penggunaanController;
@@ -50,10 +50,8 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
   bool _hasRequestedFinancialReport = false;
   bool _hasRequestedPenggunaan = false;
 
-  // Menandai item yang sedang diproses penghapusannya.
   final Set<int> _deletingStockIds = <int>{};
 
-  // Data stok berdasarkan pencarian dan filter
   List<StokModel> get filteredStockItems {
     return _stokController.stoks.where((item) {
       final matchesSearch = item.namaBahan.toLowerCase().contains(
@@ -84,7 +82,6 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
     _penggunaanController = PenggunaanOperasionalController();
     _penggunaanController.addListener(_onPenggunaanControllerChanged);
 
-    // Verifikasi role sebelum menampilkan atau meminta data keuangan.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _initializePageAccess();
     });
@@ -116,9 +113,6 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
                 'Sesi atau hak akses tidak dapat diverifikasi. Silakan masuk kembali.');
     });
 
-    // Data stok tetap tersedia untuk Pemilik dan Pegawai.
-    // Request transaksi dan laporan hanya dilakukan setelah role Pemilik
-    // berhasil diverifikasi. Jika verifikasi gagal, akses ditutup (fail-closed).
     if (!isSupportedRole) return;
 
     final loadTasks = <Future<void>>[
@@ -193,7 +187,6 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
     );
   }
 
-  // Mendengarkan perubahan Controller
   void _onStokControllerChanged() {
     if (mounted) {
       setState(() {});
@@ -208,7 +201,6 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
     if (mounted) setState(() {});
   }
 
-  // Memuat daftar transaksi terbaru.
   Future<void> _loadTransaksiKeuangan({bool refresh = false}) async {
     if (!_canViewFinance) return;
     if (_transaksiController.isLoading) return;
@@ -276,8 +268,6 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
       );
   }
 
-  /// Memuat riwayat penggunaan stok untuk semua role yang terautentikasi.
-  /// Endpoint ini tersedia bagi Pemilik dan Pegawai; bukan endpoint keuangan.
   Future<void> _loadPenggunaanOperasional({bool refresh = false}) async {
     if (!_isRoleResolved || !_hasAuthenticatedSession) return;
     if (_penggunaanController.isLoading) return;
@@ -295,7 +285,6 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
     await _penggunaanController.loadMorePenggunaanOperasional();
   }
 
-  // Memuat daftar stok
   Future<void> _loadStoks({bool refresh = false}) async {
     if (_stokController.isLoading) return;
 
@@ -307,7 +296,6 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
 
     if (!mounted) return;
 
-    // Izinkan pengguna mencoba kembali jika gagal
     if (_stokController.errorMessage != null) {
       _hasRequestedStocks = false;
     }
@@ -330,70 +318,111 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: primaryColor,
-      body: Stack(
-        children: [
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 160,
-            child: _buildHeader(context),
-          ),
-
-          Positioned(
-            top: 136,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-              ),
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(24, 20, 24, 110),
-                child: Column(
-                  children: [
-                    if (!_isRoleResolved)
-                      _buildAccessCheckingState()
-                    else if (!_hasAuthenticatedSession)
-                      _buildAccessDeniedState()
-                    else ...[
-                      if (_isOwner) ...[
-                        _buildTabSelector(),
-                        const SizedBox(height: 16),
-                      ],
-                      if (_canViewFinance && selectedTab == 0)
-                        _buildFinanceContent()
-                      else
-                        _buildStockContent(),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarDividerColor: Colors.transparent,
+        systemNavigationBarIconBrightness: Brightness.dark,
       ),
-      bottomNavigationBar: const BottomNavigation(currentIndex: 1),
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        extendBody: true,
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            final screenWidth = constraints.maxWidth;
+            final scale = (screenWidth / 412).clamp(0.85, 1.15).toDouble();
+
+            final headerHeight = (160 * scale).clamp(140.0, 184.0).toDouble();
+            final panelTop = (136 * scale).clamp(118.0, 158.0).toDouble();
+            final horizontalPadding = (24 * scale).clamp(18.0, 28.0).toDouble();
+
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: headerHeight + 24 * scale,
+                  child: _buildHeader(context, scale),
+                ),
+
+                Positioned(
+                  top: panelTop,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    width: double.infinity,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(28),
+                      ),
+                    ),
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      padding: EdgeInsets.fromLTRB(
+                        horizontalPadding,
+                        24 * scale,
+                        horizontalPadding,
+                        120 * scale,
+                      ),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 600),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: Column(
+                              children: [
+                                if (!_isRoleResolved)
+                                  _buildAccessCheckingState()
+                                else if (!_hasAuthenticatedSession)
+                                  _buildAccessDeniedState()
+                                else ...[
+                                  if (_isOwner) ...[
+                                    _buildTabSelector(),
+                                    SizedBox(height: 16 * scale),
+                                  ],
+                                  if (_canViewFinance && selectedTab == 0)
+                                    _buildFinanceContent()
+                                  else
+                                    _buildStockContent(),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+        bottomNavigationBar: const BottomNavigation(currentIndex: 1),
+      ),
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader(BuildContext context, double scale) {
+    final topInset = MediaQuery.viewPaddingOf(context).top;
+
     return Container(
       color: primaryColor,
       padding: EdgeInsets.fromLTRB(
-        24,
-        MediaQuery.paddingOf(context).top + 24,
-        24,
-        0,
+        24 * scale,
+        topInset + (16 * scale),
+        24 * scale,
+        12,
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             child: Column(
@@ -402,28 +431,35 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
               children: [
                 Text(
                   _isOwner ? 'Keuangan & Stok' : 'Manajemen Stok',
-                  style: const TextStyle(
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
                     color: Colors.white,
-                    fontSize: 27,
+                    fontSize: 27 * scale,
                     fontWeight: FontWeight.w700,
-                    height: 1.4,
+                    height: 1.20,
+                    fontFamily: 'Inter',
                   ),
                 ),
+                SizedBox(height: 5 * scale),
                 Text(
                   _isOwner
                       ? 'Kelola usaha, tumbuh bersama.'
                       : 'Pantau dan kelola persediaan bahan.',
-                  style: const TextStyle(
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
                     color: Colors.white,
-                    fontSize: 13,
+                    fontSize: 13 * scale,
                     fontWeight: FontWeight.w400,
-                    height: 1.4,
+                    height: 1.40,
+                    fontFamily: 'Inter',
                   ),
                 ),
               ],
             ),
           ),
-
+          SizedBox(width: 12 * scale),
           Stack(
             clipBehavior: Clip.none,
             children: [
@@ -432,22 +468,22 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
                   Navigator.pushNamed(context, '/notifikasi');
                 },
                 padding: EdgeInsets.zero,
-                constraints: const BoxConstraints.tightFor(
-                  width: 34,
-                  height: 34,
+                constraints: BoxConstraints.tightFor(
+                  width: 34 * scale,
+                  height: 34 * scale,
                 ),
-                icon: const Icon(
+                icon: Icon(
                   Icons.notifications_none_rounded,
                   color: Colors.white,
-                  size: 23,
+                  size: 23 * scale,
                 ),
               ),
               Positioned(
                 top: 0,
                 right: -1,
                 child: Container(
-                  width: 7,
-                  height: 7,
+                  width: 7 * scale,
+                  height: 7 * scale,
                   decoration: const BoxDecoration(
                     color: Color(0xFFF4D58A),
                     shape: BoxShape.circle,
@@ -520,11 +556,11 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
       children: [
         _buildBalanceCard(),
 
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
 
         _buildQuickActions(context),
 
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
 
         _buildLowStockAlert(
           onTap: () {
@@ -536,7 +572,7 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
           },
         ),
 
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
 
         _buildRecentTransactions(),
       ],
@@ -562,11 +598,12 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
             children: [
               Expanded(
                 child: Text(
-                  'Ringkasan kas • $monthLabel',
+                  'Saldo Kas $monthLabel',
                   style: const TextStyle(
                     color: Color(0xFF70786B),
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
+                    fontFamily: 'Inter',
                   ),
                 ),
               ),
@@ -581,31 +618,22 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
                 ),
             ],
           ),
-
           const SizedBox(height: 4),
-
           Text(
             report == null ? '—' : _formatRupiah(report.selisih),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: textColor,
-              fontSize: 30,
+              fontSize: 32,
               fontWeight: FontWeight.w700,
+              height: 1.4,
+              fontFamily: 'Inter',
             ),
           ),
-          const SizedBox(height: 2),
-          const Text(
-            'Selisih pemasukan dikurangi pengeluaran pada periode ini',
-            style: TextStyle(
-              color: Color(0xFF70786B),
-              fontSize: 10,
-              fontWeight: FontWeight.w400,
-            ),
-          ),
-
           const SizedBox(height: 10),
           const Divider(color: Color(0xFFDFE5D7), height: 1),
           const SizedBox(height: 12),
-
           Row(
             children: [
               Expanded(
@@ -618,6 +646,7 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
                       : _formatRupiah(report.totalPemasukan),
                 ),
               ),
+              const SizedBox(width: 10),
               Expanded(
                 child: _buildCashInfo(
                   icon: Icons.arrow_upward_rounded,
@@ -630,34 +659,6 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
               ),
             ],
           ),
-
-          const SizedBox(height: 12),
-
-          Row(
-            children: [
-              Expanded(
-                child: _buildCashInfo(
-                  icon: Icons.account_balance_wallet_outlined,
-                  iconColor: primaryColor,
-                  label: 'Kas operasional',
-                  amount: report == null
-                      ? '—'
-                      : _formatRupiah(report.totalKasOperasional),
-                ),
-              ),
-              Expanded(
-                child: _buildCashInfo(
-                  icon: Icons.trending_up_rounded,
-                  iconColor: primaryColor,
-                  label: 'Laba bersih',
-                  amount: report == null
-                      ? '—'
-                      : _formatRupiah(report.totalLabaBersih),
-                ),
-              ),
-            ],
-          ),
-
           if (_transaksiController.reportErrorMessage != null) ...[
             const SizedBox(height: 10),
             Row(
@@ -669,6 +670,7 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
                     style: const TextStyle(
                       color: Color(0xFFAE4E3D),
                       fontSize: 11,
+                      fontFamily: 'Inter',
                     ),
                   ),
                 ),
@@ -744,7 +746,7 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
                   amount,
                   style: const TextStyle(
                     color: textColor,
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -853,55 +855,72 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
     final lowStockCount = _stokController.stoks
         .where((item) => item.isLow)
         .length;
+
+    final isSafe = lowStockCount == 0;
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(13),
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
           decoration: BoxDecoration(
-            color: const Color(0xFFFFF5DF),
-            borderRadius: BorderRadius.circular(16),
+            color: isSafe ? const Color(0xFFEAF1E1) : const Color(0xFFFFF5DF),
+            borderRadius: BorderRadius.circular(13),
           ),
           child: Row(
             children: [
-              const Icon(
-                Icons.warning_amber_rounded,
-                color: Color(0xFF8C5B16),
-                size: 27,
+              Icon(
+                isSafe
+                    ? Icons.check_circle_outline_rounded
+                    : Icons.warning_amber_rounded,
+                color: isSafe ? primaryColor : const Color(0xFF8C5B16),
+                size: 21,
               ),
-
-              const SizedBox(width: 10),
-
+              const SizedBox(width: 9),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
-                      'Saatnya isi ulang persediaan',
+                    Text(
+                      isSafe
+                          ? 'Persediaan stok aman'
+                          : 'Saatnya isi ulang persediaan',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: Color(0xFF8C5B16),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                        color: isSafe ? primaryColor : const Color(0xFF8C5B16),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: 'Inter',
                       ),
                     ),
+                    const SizedBox(height: 1),
                     Text(
-                      '$lowStockCount barang pada data yang dimuat berada di bawah batas minimum.',
-                      style: const TextStyle(
-                        color: Color(0xFF8C5B16),
-                        fontSize: 11,
+                      isSafe
+                          ? 'Semua barang berada di atas batas minimum.'
+                          : '$lowStockCount barang berada di bawah batas minimum.',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: isSafe ? primaryColor : const Color(0xFF8C5B16),
+                        fontSize: 9,
+                        fontWeight: FontWeight.w400,
+                        fontFamily: 'Inter',
                       ),
                     ),
                   ],
                 ),
               ),
-
-              const Icon(
+              const SizedBox(width: 4),
+              Icon(
                 Icons.chevron_right_rounded,
-                color: Color(0xFF8C5B16),
-                size: 23,
+                color: isSafe ? primaryColor : const Color(0xFF8C5B16),
+                size: 19,
               ),
             ],
           ),
@@ -923,8 +942,9 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
               'Transaksi terbaru',
               style: TextStyle(
                 color: textColor,
-                fontSize: 16,
+                fontSize: 18,
                 fontWeight: FontWeight.w700,
+                fontFamily: 'Inter',
               ),
             ),
             if (_transaksiController.hasMoreTransactions)
@@ -1135,7 +1155,6 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
 
     if (!mounted || saved != true) return;
 
-    // Ambil ulang halaman pertama agar daftar dan ringkasan sesuai server.
     _hasRequestedStocks = false;
     await _loadStoks(refresh: true);
   }
@@ -1173,8 +1192,6 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
 
     if (!mounted || saved != true) return;
 
-    // Backend mengurangi stok saat catatan penggunaan berhasil dibuat.
-    // Segarkan stok dan riwayat agar kedua tampilan mengikuti data server.
     _hasRequestedStocks = false;
     _hasRequestedPenggunaan = false;
     await Future.wait([
@@ -1255,7 +1272,6 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
       return;
     }
 
-    // Muat ulang agar jumlah stok dan pagination sesuai data server.
     _hasRequestedStocks = false;
     await _loadStoks(refresh: true);
 
@@ -1270,27 +1286,32 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Search field
         _buildStockSearchField(),
 
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
 
-        // Stock warning
-        _buildLowStockAlert(),
+        _buildLowStockAlert(
+          onTap: () {
+            setState(() {
+              selectedStockFilter = 1;
+            });
+          },
+        ),
 
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
 
-        // Stock summary
         _buildStockSummary(),
 
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
 
-        // Stock filters
         _buildStockFilters(),
 
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
 
-        // Loading state
+        _buildStockQuickActions(),
+
+        const SizedBox(height: 10),
+
         if (_stokController.isLoading && _stokController.stoks.isEmpty)
           const Padding(
             padding: EdgeInsets.all(28),
@@ -1301,7 +1322,6 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
               ),
             ),
           )
-        // Error state
         else if (_stokController.errorMessage != null &&
             _stokController.stoks.isEmpty)
           Padding(
@@ -1313,9 +1333,7 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
                   color: Color(0xFF70786B),
                   size: 32,
                 ),
-
                 const SizedBox(height: 8),
-
                 Text(
                   _stokController.errorMessage!,
                   textAlign: TextAlign.center,
@@ -1324,19 +1342,14 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
                     fontSize: 12,
                   ),
                 ),
-
                 const SizedBox(height: 12),
-
                 OutlinedButton(
-                  onPressed: () {
-                    _loadStoks(refresh: true);
-                  },
+                  onPressed: () => _loadStoks(refresh: true),
                   child: const Text('Coba lagi'),
                 ),
               ],
             ),
           )
-        // Empty state
         else if (filteredStockItems.isEmpty)
           Container(
             width: double.infinity,
@@ -1348,9 +1361,7 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
                   color: Color(0xFF6E8649),
                   size: 32,
                 ),
-
                 SizedBox(height: 8),
-
                 Text(
                   'Stok tidak ditemukan',
                   style: TextStyle(color: Color(0xFF70786B), fontSize: 13),
@@ -1358,31 +1369,28 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
               ],
             ),
           )
-        // Stock list
         else
           ...filteredStockItems.map(
             (item) => Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: 8),
               child: _buildStockItem(context, item),
             ),
           ),
 
-        // Loading next page
         if (_stokController.isLoadingMore)
           const Padding(
             padding: EdgeInsets.all(12),
-            child: CircularProgressIndicator(
-              color: primaryColor,
-              strokeWidth: 2,
+            child: Center(
+              child: CircularProgressIndicator(
+                color: primaryColor,
+                strokeWidth: 2,
+              ),
             ),
           )
-        // Load more
         else if (_stokController.hasMoreStoks)
           Center(
             child: TextButton(
-              onPressed: () {
-                _stokController.loadMoreStoks();
-              },
+              onPressed: () => _stokController.loadMoreStoks(),
               child: const Text(
                 'Muat stok lainnya',
                 style: TextStyle(
@@ -1393,64 +1401,114 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
             ),
           ),
 
-        const SizedBox(height: 2),
+        const SizedBox(height: 4),
+        Theme(
+          data: Theme.of(context).copyWith(
+            dividerColor: Colors.transparent,
+            splashColor: softColor,
+            highlightColor: softColor.withValues(alpha: 0.5),
+          ),
 
-        // Catat penggunaan stok operasional.
-        SizedBox(
-          width: double.infinity,
-          height: 52,
-          child: ElevatedButton.icon(
-            onPressed: _stokController.stoks.isEmpty
-                ? null
-                : _openPenggunaanOperasionalForm,
-            icon: const Icon(Icons.remove_circle_outline_rounded, size: 20),
-            label: const Text(
-              'Catat penggunaan stok',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(12),
+            clipBehavior: Clip.antiAlias,
+            child: ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              childrenPadding: EdgeInsets.zero,
+              initiallyExpanded: false,
+              iconColor: primaryColor,
+              collapsedIconColor: primaryColor,
+              title: const Text(
+                'Riwayat penggunaan stok',
+                style: TextStyle(
+                  color: textColor,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  fontFamily: 'Inter',
+                ),
+              ),
+              children: [
+                PenggunaanOperasionalHistoryPanel(
+                  controller: _penggunaanController,
+                  onRefresh: () {
+                    _hasRequestedPenggunaan = false;
+                    _loadPenggunaanOperasional(refresh: true);
+                  },
+                  onLoadMore: _loadMorePenggunaanOperasional,
+                ),
+              ],
             ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: primaryColor,
-              foregroundColor: Colors.white,
-              disabledBackgroundColor: const Color(0xFFB8C2AC),
-              disabledForegroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStockQuickActions() {
+    return Row(
+      children: [
+        Expanded(
+          child: SizedBox(
+            height: 40,
+            child: ElevatedButton.icon(
+              onPressed: () => _openStockForm(),
+              icon: const Icon(Icons.add_rounded, size: 18),
+              label: const FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  'Tambah stok',
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: 'Inter',
+                  ),
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: primaryColor,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
           ),
         ),
-
-        const SizedBox(height: 18),
-
-        PenggunaanOperasionalHistoryPanel(
-          controller: _penggunaanController,
-          onRefresh: () {
-            _hasRequestedPenggunaan = false;
-            _loadPenggunaanOperasional(refresh: true);
-          },
-          onLoadMore: _loadMorePenggunaanOperasional,
-        ),
-
-        const SizedBox(height: 12),
-
-        // Add stock button
-        SizedBox(
-          width: double.infinity,
-          height: 52,
-          child: ElevatedButton.icon(
-            onPressed: () => _openStockForm(),
-            icon: const Icon(Icons.add_rounded, size: 22),
-            label: const Text(
-              'Tambah stok',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: primaryColor,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+        const SizedBox(width: 8),
+        Expanded(
+          child: SizedBox(
+            height: 40,
+            child: ElevatedButton.icon(
+              onPressed: _stokController.stoks.isEmpty
+                  ? null
+                  : _openPenggunaanOperasionalForm,
+              icon: const Icon(Icons.remove_circle_outline_rounded, size: 17),
+              label: const FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  'Catat penggunaan',
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: 'Inter',
+                  ),
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: primaryColor,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: const Color(0xFFB8C2AC),
+                disabledForegroundColor: Colors.white,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
           ),
@@ -1461,18 +1519,16 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
 
   Widget _buildStockSearchField() {
     return Container(
-      height: 44,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      height: 40,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: const Color(0xFFF6F8F3),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(11),
       ),
       child: Row(
         children: [
-          const Icon(Icons.search_rounded, color: Color(0xFF70786B), size: 21),
-
-          const SizedBox(width: 10),
-
+          const Icon(Icons.search_rounded, color: Color(0xFF70786B), size: 20),
+          const SizedBox(width: 9),
           Expanded(
             child: TextField(
               onChanged: (value) {
@@ -1480,10 +1536,18 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
                   stockSearchQuery = value;
                 });
               },
-              style: const TextStyle(color: textColor, fontSize: 13),
+              style: const TextStyle(
+                color: textColor,
+                fontSize: 12,
+                fontFamily: 'Inter',
+              ),
               decoration: const InputDecoration(
                 hintText: 'Cari nama stok...',
-                hintStyle: TextStyle(color: Color(0xFF70786B), fontSize: 13),
+                hintStyle: TextStyle(
+                  color: Color(0xFF70786B),
+                  fontSize: 12,
+                  fontFamily: 'Inter',
+                ),
                 border: InputBorder.none,
                 contentPadding: EdgeInsets.zero,
                 isDense: true,
@@ -1539,11 +1603,11 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
     required String label,
   }) {
     return Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
       decoration: BoxDecoration(
         color: softColor,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1553,16 +1617,23 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
             value,
             style: const TextStyle(
               color: textColor,
-              fontSize: 21,
+              fontSize: 19,
               fontWeight: FontWeight.w700,
+              height: 1.0,
+              fontFamily: 'Inter',
             ),
           ),
-
+          const SizedBox(height: 3),
           Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Color(0xFF70786B), fontSize: 10),
+            style: const TextStyle(
+              color: Color(0xFF70786B),
+              fontSize: 9,
+              fontWeight: FontWeight.w400,
+              fontFamily: 'Inter',
+            ),
           ),
         ],
       ),
@@ -1613,22 +1684,27 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        height: 28,
+        curve: Curves.easeInOut,
+        height: 27,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: isSelected
-              ? primaryColor
-              : index == 2
-              ? const Color(0xFFF6F8F3)
-              : softColor,
+          color: isSelected ? primaryColor : softColor,
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? Colors.white : const Color(0xFF6E8649),
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 3),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: TextStyle(
+                color: isSelected ? Colors.white : primaryColor,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+                fontFamily: 'Inter',
+              ),
+            ),
           ),
         ),
       ),
@@ -1637,34 +1713,33 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
 
   Widget _buildStockItem(BuildContext context, StokModel item) {
     final isLowStock = item.isLow;
+    final isDeleting = _deletingStockIds.contains(item.id);
 
     return Container(
       width: double.infinity,
-      height: 60,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      constraints: const BoxConstraints(minHeight: 54),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: const Color(0xFFDFE5D7), width: 1),
-        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFDFE5D7), width: 0.9),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 34,
+            height: 34,
             decoration: BoxDecoration(
               color: softColor,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(
               Icons.inventory_2_outlined,
               color: primaryColor,
-              size: 19,
+              size: 18,
             ),
           ),
-
-          const SizedBox(width: 10),
-
+          const SizedBox(width: 9),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -1676,32 +1751,30 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: textColor,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: 'Inter',
                   ),
                 ),
-
                 const SizedBox(height: 2),
-
                 Text(
-                  '${item.kategori} • Batas min. '
-                  '${_formatStockNumber(item.batasMinimum)} '
-                  '${item.satuan}',
+                  '${item.kategori}, Batas min. '
+                  '${_formatStockNumber(item.batasMinimum)} ${item.satuan}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Color(0xFF70786B),
-                    fontSize: 9,
+                    fontSize: 8.5,
                     fontWeight: FontWeight.w400,
+                    fontFamily: 'Inter',
                   ),
                 ),
               ],
             ),
           ),
-
-          const SizedBox(width: 6),
-
-          Flexible(
+          const SizedBox(width: 5),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 78),
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerRight,
@@ -1709,33 +1782,31 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
                 '${_formatStockNumber(item.jumlahStok)} ${item.satuan}',
                 style: TextStyle(
                   color: isLowStock ? const Color(0xFF8C5B16) : primaryColor,
-                  fontSize: 12,
+                  fontSize: 11,
                   fontWeight: FontWeight.w700,
+                  fontFamily: 'Inter',
                 ),
               ),
             ),
           ),
-
-          const SizedBox(width: 4),
-
+          const SizedBox(width: 2),
           IconButton(
             tooltip: 'Edit stok',
-            onPressed: () => _openStockForm(stok: item),
+            onPressed: isDeleting ? null : () => _openStockForm(stok: item),
             icon: const Icon(
               Icons.edit_outlined,
               color: Color(0xFF70786B),
-              size: 17,
+              size: 16,
             ),
             padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 28, minHeight: 36),
+            constraints: const BoxConstraints.tightFor(width: 28, height: 34),
           ),
-
           SizedBox(
             width: 28,
-            height: 36,
-            child: _deletingStockIds.contains(item.id)
+            height: 34,
+            child: isDeleting
                 ? const Padding(
-                    padding: EdgeInsets.all(7),
+                    padding: EdgeInsets.all(6),
                     child: CircularProgressIndicator(
                       color: Color(0xFFAE4E3D),
                       strokeWidth: 2,
@@ -1752,7 +1823,7 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints.tightFor(
                       width: 28,
-                      height: 36,
+                      height: 34,
                     ),
                   ),
           ),
@@ -1761,8 +1832,6 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
     );
   }
 
-  // Format angka agar tidak menampilkan angka desimal
-  // yang tidak diperlukan.
   String _formatStockNumber(double value) {
     if (value == value.roundToDouble()) {
       return value.toStringAsFixed(0);

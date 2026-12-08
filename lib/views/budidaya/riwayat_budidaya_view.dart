@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../widgets/bottom_navigation.dart';
 
 class RiwayatBudidayaView extends StatefulWidget {
   const RiwayatBudidayaView({super.key});
@@ -108,7 +107,7 @@ class _RiwayatBudidayaViewState extends State<RiwayatBudidayaView> {
       body: Stack(
         children: [
           Positioned(
-            top: 0,
+            top: -16,
             left: 0,
             right: 0,
             height: 160,
@@ -172,7 +171,6 @@ class _RiwayatBudidayaViewState extends State<RiwayatBudidayaView> {
           ),
         ],
       ),
-      bottomNavigationBar: const BottomNavigation(currentIndex: 2),
     );
   }
 
@@ -181,7 +179,7 @@ class _RiwayatBudidayaViewState extends State<RiwayatBudidayaView> {
       color: primaryColor,
       padding: EdgeInsets.fromLTRB(
         24,
-        MediaQuery.paddingOf(context).top + 28,
+        MediaQuery.paddingOf(context).top,
         24,
         0,
       ),

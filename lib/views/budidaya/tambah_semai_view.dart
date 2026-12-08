@@ -67,7 +67,7 @@ class _TambahSemaiViewState extends State<TambahSemaiView> {
       body: Stack(
         children: [
           Positioned(
-            top: 0,
+            top: -16,
             left: 0,
             right: 0,
             height: 160,
@@ -124,7 +124,7 @@ class _TambahSemaiViewState extends State<TambahSemaiView> {
       color: primaryColor,
       padding: EdgeInsets.fromLTRB(
         24,
-        MediaQuery.paddingOf(context).top + 28,
+        MediaQuery.paddingOf(context).top,
         24,
         0,
       ),
@@ -199,7 +199,7 @@ class _TambahSemaiViewState extends State<TambahSemaiView> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildLabel('Meja tanam'),
+            _buildLabel('Lokasi tanam'),
             const SizedBox(height: 8),
             if (_mejaController.isLoading)
               _buildLoadingField('Memuat daftar meja tanam...')
@@ -377,17 +377,17 @@ class _TambahSemaiViewState extends State<TambahSemaiView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildLabel('Jumlah tanaman'),
+        _buildLabel('Jumlah lubang tanam'),
         const SizedBox(height: 8),
         TextFormField(
           controller: _jumlahController,
           keyboardType: TextInputType.number,
           cursorColor: primaryColor,
           style: const TextStyle(color: textColor, fontSize: 14),
-          decoration: _inputDecoration(hintText: 'Masukkan jumlah tanaman'),
+          decoration: _inputDecoration(hintText: 'Masukkan jumlah lubang tanam'),
           validator: (value) {
             final number = int.tryParse((value ?? '').trim());
-            if (number == null || number < 1) return 'Jumlah tanaman minimal 1.';
+            if (number == null || number < 1) return 'Jumlah lubang tanam minimal 1.';
             final meja = _selectedMeja;
             if (meja != null && number > meja.kapasitasLubang) {
               return 'Melebihi kapasitas meja (${meja.kapasitasLubang} lubang).';

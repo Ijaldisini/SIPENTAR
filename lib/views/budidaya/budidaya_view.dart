@@ -5,6 +5,7 @@ import '../../controllers/panen/panen_controller.dart';
 import '../../models/budidaya/budidaya_model.dart';
 import '../../models/panen/panen_model.dart';
 import '../widgets/bottom_navigation.dart';
+import 'riwayat_budidaya_view.dart';
 
 class BudidayaView extends StatefulWidget {
   const BudidayaView({super.key});
@@ -44,6 +45,7 @@ class _BudidayaViewState extends State<BudidayaView> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadBudidaya();
+      _loadPanensForSelectedMonth();
     });
   }
 
@@ -189,7 +191,10 @@ class _BudidayaViewState extends State<BudidayaView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: primaryColor,
+      // Keep the area around the floating Liquid Glass navigation white.
+      // The green header is painted by _buildHeader(), not by the Scaffold.
+      backgroundColor: Colors.white,
+      extendBody: true,
       body: Stack(
         children: [
           Positioned(
@@ -368,15 +373,12 @@ class _BudidayaViewState extends State<BudidayaView> {
       children: [
         _buildBudidayaSummary(
           total: _budidayaController.totalBudidayas,
-          loaded: items.length,
           totalPlants: totalPlants,
         ),
         const SizedBox(height: 12),
         _buildAddButton(),
         const SizedBox(height: 12),
         _buildSectionHeader(),
-        const SizedBox(height: 10),
-        _buildStatusFilters(),
         const SizedBox(height: 10),
         if (_budidayaController.isLoading && items.isEmpty)
           _buildLoadingState()
@@ -417,29 +419,58 @@ class _BudidayaViewState extends State<BudidayaView> {
 
   Widget _buildBudidayaSummary({
     required int total,
-    required int loaded,
     required int totalPlants,
   }) {
+    final today = _dateOnly(DateTime.now());
+    final nextHarvests = _panensForSelectedMonth
+        .where(
+          (item) =>
+              item.status == PanenModel.statusTerjadwal &&
+              !_dateOnly(item.tanggalPanen).isBefore(today),
+        )
+        .toList()
+      ..sort((a, b) => a.tanggalPanen.compareTo(b.tanggalPanen));
+
+    final nearestHarvest = nextHarvests.isEmpty
+        ? null
+        : _dateOnly(nextHarvests.first.tanggalPanen);
+    final remainingDays = nearestHarvest?.difference(today).inDays;
+    final harvestLabel = remainingDays == null
+        ? '-'
+        : remainingDays == 0
+        ? 'Hari ini'
+        : '$remainingDays hari';
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 11),
       decoration: BoxDecoration(
         color: softColor,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Ringkasan budidaya',
-            style: TextStyle(color: mutedColor, fontSize: 10),
+          Text(
+            'Kebun hari ini • ${_formatDate(today)}',
+            style: const TextStyle(
+              color: mutedColor,
+              fontSize: 10,
+              fontWeight: FontWeight.w500,
+            ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 3),
           Row(
             children: [
-              Expanded(child: _summaryItem('$total', 'Total data')),
-              Expanded(child: _summaryItem('$loaded', 'Data termuat')),
-              Expanded(child: _summaryItem('$totalPlants', 'Tanaman termuat')),
+              Expanded(
+                child: _summaryItem('$total', 'Batch aktif'),
+              ),
+              Expanded(
+                child: _summaryItem('$totalPlants', 'Lubang tanam'),
+              ),
+              Expanded(
+                child: _summaryItem(harvestLabel, 'Panen terdekat'),
+              ),
             ],
           ),
         ],
@@ -496,19 +527,30 @@ class _BudidayaViewState extends State<BudidayaView> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         const Text(
-          'Daftar budidaya',
+          'Budidaya aktif',
           style: TextStyle(
             color: textColor,
             fontSize: 14,
             fontWeight: FontWeight.w700,
           ),
         ),
-        Text(
-          '${_budidayaController.totalBudidayas} data',
-          style: const TextStyle(
-            color: primaryColor,
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
+        TextButton(
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => const RiwayatBudidayaView(),
+              ),
+            );
+          },
+          style: TextButton.styleFrom(
+            foregroundColor: primaryColor,
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          child: const Text(
+            'Semua Riwayat',
+            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
           ),
         ),
       ],
@@ -585,109 +627,122 @@ class _BudidayaViewState extends State<BudidayaView> {
     final mejaLabel = item.meja == null
         ? 'Meja ${item.mejaId}'
         : 'Meja ${item.meja!.nomorMeja}';
-    final isRunning = item.status == BudidayaModel.statusBerjalan;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: borderColor),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Budidaya #${item.id}',
-                  style: const TextStyle(
-                    color: textColor,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
+    final relatedPanens = _panenController.panens
+        .where((panen) => panen.budidayaId == item.id)
+        .toList()
+      ..sort((a, b) => a.tanggalPanen.compareTo(b.tanggalPanen));
+
+    PanenModel? nextPanen;
+    for (final panen in relatedPanens) {
+      if (panen.status == PanenModel.statusTerjadwal) {
+        nextPanen = panen;
+        break;
+      }
+    }
+
+    String harvestDescription = 'Jadwal panen belum tersedia';
+    if (nextPanen != null) {
+      final harvestDate = _dateOnly(nextPanen.tanggalPanen);
+      final remainingDays = harvestDate
+          .difference(_dateOnly(DateTime.now()))
+          .inDays;
+      final timing = remainingDays == 0
+          ? 'hari ini'
+          : remainingDays > 0
+          ? '$remainingDays hari lagi'
+          : 'terlambat ${remainingDays.abs()} hari';
+      harvestDescription =
+          'Panen ${_formatDate(nextPanen.tanggalPanen)} • $timing';
+    }
+
+    return InkWell(
+      onTap: () => _openEditBudidaya(item),
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(12, 10, 8, 9),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: borderColor),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Batch ${item.id.toString().padLeft(2, '0')}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: textColor,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: softColor,
+                          borderRadius: BorderRadius.circular(7),
+                        ),
+                        child: Text(
+                          '${item.hss} HSS',
+                          style: const TextStyle(
+                            color: primaryColor,
+                            fontSize: 9,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                decoration: BoxDecoration(
-                  color: isRunning ? softColor : const Color(0xFFF3F0E8),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  isRunning ? 'Berjalan' : 'Selesai',
-                  style: TextStyle(
-                    color: isRunning ? primaryColor : const Color(0xFF8A7047),
-                    fontSize: 9,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 7),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                decoration: BoxDecoration(
-                  color: softColor,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  '${item.hss} HSS',
-                  style: const TextStyle(
-                    color: primaryColor,
-                    fontSize: 9,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 7),
-          Text(
-            'Semai ${_formatDate(item.tanggalSemai)} • $mejaLabel',
-            style: const TextStyle(color: mutedColor, fontSize: 10),
-          ),
-          const SizedBox(height: 9),
-          Row(
-            children: [
-              const Icon(Icons.spa_outlined, color: primaryColor, size: 17),
-              const SizedBox(width: 6),
-              Text(
-                '${item.jumlahTanaman} tanaman',
-                style: const TextStyle(
-                  color: textColor,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const Spacer(),
-              if (item.user?.nama != null)
-                Flexible(
-                  child: Text(
-                    'Oleh ${item.user!.nama}',
+                  const SizedBox(height: 4),
+                  Text(
+                    'Semai ${_formatDate(item.tanggalSemai)} • '
+                    '${item.jumlahTanaman} lubang • $mejaLabel',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.right,
                     style: const TextStyle(color: mutedColor, fontSize: 9),
                   ),
-                ),
-              const SizedBox(width: 4),
-              IconButton(
-                tooltip: 'Edit budidaya',
-                visualDensity: VisualDensity.compact,
-                constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
-                padding: EdgeInsets.zero,
-                onPressed: () => _openEditBudidaya(item),
-                icon: const Icon(
-                  Icons.edit_outlined,
-                  color: primaryColor,
-                  size: 18,
-                ),
+                  const SizedBox(height: 4),
+                  Text(
+                    harvestDescription,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: mutedColor,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-        ],
+            ),
+            IconButton(
+              tooltip: 'Edit budidaya',
+              visualDensity: VisualDensity.compact,
+              constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+              padding: EdgeInsets.zero,
+              onPressed: () => _openEditBudidaya(item),
+              icon: const Icon(
+                Icons.edit_outlined,
+                color: primaryColor,
+                size: 17,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

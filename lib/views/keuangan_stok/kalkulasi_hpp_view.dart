@@ -82,7 +82,7 @@ class _KalkulasiHppViewState extends State<KalkulasiHppView> {
             child: _buildHeader(context),
           ),
           Positioned(
-            top: 104,
+            top: 112,
             left: 0,
             right: 0,
             bottom: 0,
@@ -147,7 +147,7 @@ class _KalkulasiHppViewState extends State<KalkulasiHppView> {
       color: primaryColor,
       padding: EdgeInsets.fromLTRB(
         24,
-        MediaQuery.paddingOf(context).top + 28,
+        MediaQuery.paddingOf(context).top + 4,
         24,
         0,
       ),
@@ -291,7 +291,7 @@ class _KalkulasiHppViewState extends State<KalkulasiHppView> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: softColor,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -475,7 +475,7 @@ class _KalkulasiHppViewState extends State<KalkulasiHppView> {
               disabledForegroundColor: Colors.white,
               elevation: 0,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(14),
               ),
             ),
             child: isLoading
@@ -489,7 +489,7 @@ class _KalkulasiHppViewState extends State<KalkulasiHppView> {
                   )
                 : const Text(
                     'Hitung HPP',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                   ),
           ),
         ),

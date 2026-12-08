@@ -310,7 +310,7 @@ class _KesehatanKameraViewState extends State<KesehatanKameraView>
                     'Ambil foto tanaman',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 20,
+                      fontSize: 22,
                       fontWeight: FontWeight.w700,
                       fontFamily: 'Inter',
                     ),

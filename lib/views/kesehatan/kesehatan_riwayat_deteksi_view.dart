@@ -235,7 +235,7 @@ class _KesehatanRiwayatDeteksiViewState
                     'Riwayat deteksi',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 20,
+                      fontSize: 22,
                       fontWeight: FontWeight.w700,
                       fontFamily: 'Inter',
                     ),
@@ -254,7 +254,7 @@ class _KesehatanRiwayatDeteksiViewState
                   animation: _diagnosisController,
                   builder: (context, _) {
                     return SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 30),
+                      padding: const EdgeInsets.fromLTRB(24, 28, 24, 30),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

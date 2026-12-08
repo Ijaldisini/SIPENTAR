@@ -202,7 +202,7 @@ class _TambahRotasiPanenViewState extends State<TambahRotasiPanenView> {
       body: Stack(
         children: [
           Positioned(
-            top: 0,
+            top: -16,
             left: 0,
             right: 0,
             height: 160,
@@ -270,7 +270,7 @@ class _TambahRotasiPanenViewState extends State<TambahRotasiPanenView> {
       color: primaryColor,
       padding: EdgeInsets.fromLTRB(
         24,
-        MediaQuery.paddingOf(context).top + 28,
+        MediaQuery.paddingOf(context).top,
         24,
         0,
       ),
@@ -291,7 +291,7 @@ class _TambahRotasiPanenViewState extends State<TambahRotasiPanenView> {
           const SizedBox(width: 4),
           const Expanded(
             child: Text(
-              'Tambah data panen',
+              'Tambah rotasi panen',
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 24,
@@ -352,7 +352,7 @@ class _TambahRotasiPanenViewState extends State<TambahRotasiPanenView> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildLabel('Budidaya berjalan'),
+            _buildLabel('Pilih batch budidaya'),
             const SizedBox(height: 8),
             if (_isLoadingOptions ||
                 _budidayaController.isLoading ||
@@ -419,7 +419,7 @@ class _TambahRotasiPanenViewState extends State<TambahRotasiPanenView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildLabel('Tanggal panen'),
+        _buildLabel('Tanggal rencana panen'),
         const SizedBox(height: 8),
         InkWell(
           onTap: enabled ? _selectTanggalPanen : null,
