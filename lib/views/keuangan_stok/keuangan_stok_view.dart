@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/services.dart';
 
 import 'stock_form_view.dart';
@@ -9,6 +10,7 @@ import 'laporan_keuangan_view.dart';
 import 'penggunaan_operasional_form_view.dart';
 import 'penggunaan_operasional_history_panel.dart';
 import '../widgets/bottom_navigation.dart';
+import '../widgets/notification_bell.dart';
 import '../../controllers/auth/auth_controller.dart';
 import '../../controllers/penggunaan_operasional/penggunaan_operasional_controller.dart';
 import '../../core/auth/role_access.dart';
@@ -334,73 +336,74 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
           builder: (context, constraints) {
             final screenWidth = constraints.maxWidth;
             final scale = (screenWidth / 412).clamp(0.85, 1.15).toDouble();
-
-            final headerHeight = (160 * scale).clamp(140.0, 184.0).toDouble();
-            final panelTop = (136 * scale).clamp(118.0, 158.0).toDouble();
             final horizontalPadding = (24 * scale).clamp(18.0, 28.0).toDouble();
 
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: headerHeight + 24 * scale,
-                  child: _buildHeader(context, scale),
-                ),
+            return SizedBox.expand(
+              child: Stack(
+                children: [
+                  const Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 190,
+                    child: ColoredBox(color: primaryColor),
+                  ),
 
-                Positioned(
-                  top: panelTop,
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: Container(
-                    width: double.infinity,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(28),
+                  Positioned.fill(
+                    top: 136,
+                    child: Container(
+                      width: double.infinity,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(28),
+                        ),
                       ),
-                    ),
-                    child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      padding: EdgeInsets.fromLTRB(
-                        horizontalPadding,
-                        24 * scale,
-                        horizontalPadding,
-                        120 * scale,
-                      ),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 600),
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: Column(
-                              children: [
-                                if (!_isRoleResolved)
-                                  _buildAccessCheckingState()
-                                else if (!_hasAuthenticatedSession)
-                                  _buildAccessDeniedState()
-                                else ...[
-                                  if (_isOwner) ...[
-                                    _buildTabSelector(),
-                                    SizedBox(height: 16 * scale),
+                      child: SingleChildScrollView(
+                        physics: const BouncingScrollPhysics(),
+                        padding: EdgeInsets.fromLTRB(
+                          horizontalPadding,
+                          24 * scale,
+                          horizontalPadding,
+                          120 * scale,
+                        ),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 600),
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: Column(
+                                children: [
+                                  if (!_isRoleResolved)
+                                    _buildAccessCheckingState()
+                                  else if (!_hasAuthenticatedSession)
+                                    _buildAccessDeniedState()
+                                  else ...[
+                                    if (_isOwner) ...[
+                                      _buildTabSelector(),
+                                      SizedBox(height: 16 * scale),
+                                    ],
+                                    if (_canViewFinance && selectedTab == 0)
+                                      _buildFinanceContent()
+                                    else
+                                      _buildStockContent(),
                                   ],
-                                  if (_canViewFinance && selectedTab == 0)
-                                    _buildFinanceContent()
-                                  else
-                                    _buildStockContent(),
                                 ],
-                              ],
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: _buildHeader(context),
+                  ),
+                ],
+              ),
             );
           },
         ),
@@ -409,90 +412,58 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
     );
   }
 
-  Widget _buildHeader(BuildContext context, double scale) {
-    final topInset = MediaQuery.viewPaddingOf(context).top;
-
-    return Container(
-      color: primaryColor,
-      padding: EdgeInsets.fromLTRB(
-        24 * scale,
-        topInset + (16 * scale),
-        24 * scale,
-        12,
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _isOwner ? 'Keuangan & Stok' : 'Manajemen Stok',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 27 * scale,
-                    fontWeight: FontWeight.w700,
-                    height: 1.20,
-                    fontFamily: 'Inter',
-                  ),
+  Widget _buildHeader(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 32, 24, 0),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: AnimatedOpacity(
+                // Sembunyikan label sampai role selesai diverifikasi.
+                // Dengan begitu, akun Pemilik tidak sempat menampilkan
+                // judul default "Manajemen Stok" sebelum berubah menjadi
+                // "Keuangan & Stok".
+                opacity: _isRoleResolved ? 1 : 0,
+                duration: const Duration(milliseconds: 160),
+                curve: Curves.easeOut,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _isOwner ? 'Keuangan & Stok' : 'Manajemen Stok',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.inter(
+                        color: Colors.white,
+                        fontSize: 23,
+                        fontWeight: FontWeight.w700,
+                        height: 1.2,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _isOwner
+                          ? 'Kelola usaha, tumbuh bersama.'
+                          : 'Pantau dan kelola persediaan bahan.',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.inter(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ],
                 ),
-                SizedBox(height: 5 * scale),
-                Text(
-                  _isOwner
-                      ? 'Kelola usaha, tumbuh bersama.'
-                      : 'Pantau dan kelola persediaan bahan.',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 13 * scale,
-                    fontWeight: FontWeight.w400,
-                    height: 1.40,
-                    fontFamily: 'Inter',
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
-          SizedBox(width: 12 * scale),
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              IconButton(
-                onPressed: () {
-                  Navigator.pushNamed(context, '/notifikasi');
-                },
-                padding: EdgeInsets.zero,
-                constraints: BoxConstraints.tightFor(
-                  width: 34 * scale,
-                  height: 34 * scale,
-                ),
-                icon: Icon(
-                  Icons.notifications_none_rounded,
-                  color: Colors.white,
-                  size: 23 * scale,
-                ),
-              ),
-              Positioned(
-                top: 0,
-                right: -1,
-                child: Container(
-                  width: 7 * scale,
-                  height: 7 * scale,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFF4D58A),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
+            const SizedBox(width: 12),
+            const NotificationBell(),
+          ],
+        ),
       ),
     );
   }
@@ -1436,6 +1407,7 @@ class _KeuanganStokViewState extends State<KeuanganStokView> {
                     _loadPenggunaanOperasional(refresh: true);
                   },
                   onLoadMore: _loadMorePenggunaanOperasional,
+                  showHeader: false,
                 ),
               ],
             ),

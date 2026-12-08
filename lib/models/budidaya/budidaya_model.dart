@@ -33,7 +33,6 @@ class BudidayaModel {
     final userId = _readInt(json['user_id']);
     final mejaId = _readInt(json['meja_id']);
     final jumlahTanaman = _readInt(json['jumlah_tanaman']);
-    final hss = _readInt(json['hss']);
     final tanggalSemai = _readDate(json['tanggal_semai']);
     final status = json['status'];
 
@@ -41,7 +40,6 @@ class BudidayaModel {
         userId == null ||
         mejaId == null ||
         jumlahTanaman == null ||
-        hss == null ||
         tanggalSemai == null ||
         status is! String) {
       throw const FormatException('Format data budidaya tidak valid.');
@@ -57,7 +55,9 @@ class BudidayaModel {
       tanggalSemai: tanggalSemai,
       jumlahTanaman: jumlahTanaman,
       status: status,
-      hss: hss,
+      // HSS dihitung di frontend dari tanggal semai agar tidak mengikuti
+      // nilai negatif yang mungkin dikirim oleh API.
+      hss: _calculateHss(tanggalSemai),
       user: userJson is Map<String, dynamic>
           ? BudidayaUserModel.fromJson(userJson)
           : null,
@@ -89,6 +89,24 @@ class BudidayaModel {
   static DateTime? _readDate(dynamic value) {
     if (value is! String || value.isEmpty) return null;
     return DateTime.tryParse(value);
+  }
+
+  /// Menghitung Hari Setelah Semai berdasarkan tanggal perangkat saat ini.
+  /// Hari semai dihitung sebagai HSS 0; tanggal berikutnya bertambah satu hari.
+  static int _calculateHss(DateTime tanggalSemai) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    final sowingDate = DateTime(
+      tanggalSemai.year,
+      tanggalSemai.month,
+      tanggalSemai.day,
+    );
+
+    final difference = today.difference(sowingDate).inDays;
+
+    // Mencegah HSS negatif jika tanggal semai berada di masa depan.
+    return difference < 0 ? 0 : difference;
   }
 
   static String _formatDate(DateTime value) {

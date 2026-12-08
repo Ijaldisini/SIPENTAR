@@ -114,9 +114,7 @@ class PenggunaanOperasionalHistoryPanel extends StatelessWidget {
                     onPressed: onLoadMore,
                     icon: const Icon(Icons.expand_more_rounded, size: 18),
                     label: const Text('Muat riwayat lainnya'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: _primaryColor,
-                    ),
+                    style: TextButton.styleFrom(foregroundColor: _primaryColor),
                   ),
                 ),
             ],
@@ -144,82 +142,81 @@ class PenggunaanOperasionalHistoryPanel extends StatelessWidget {
         borderRadius: BorderRadius.circular(13),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(
+              Icons.inventory_2_outlined,
+              color: _primaryColor,
+              size: 18,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(
-                    Icons.inventory_2_outlined,
-                    color: _primaryColor,
-                    size: 18,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        stockName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: _textColor,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          fontFamily: 'Inter',
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        [
-                          date,
-                          if (person != null && person.trim().isNotEmpty)
-                            person,
-                        ].join(' • '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: _mutedColor,
-                          fontSize: 10,
-                          fontFamily: 'Inter',
-                        ),
-                      ),
-                      if (note != null && note.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          note,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: _mutedColor,
-                            fontSize: 10,
-                            height: 1.3,
-                            fontFamily: 'Inter',
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
                 Text(
-                  quantityLabel,
-                  textAlign: TextAlign.right,
+                  stockName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: _primaryColor,
+                    color: _textColor,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     fontFamily: 'Inter',
                   ),
                 ),
+                const SizedBox(height: 3),
+                Text(
+                  [
+                    date,
+                    if (person != null && person.trim().isNotEmpty) person,
+                  ].join(' • '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: _mutedColor,
+                    fontSize: 10,
+                    fontFamily: 'Inter',
+                  ),
+                ),
+                if (note != null && note.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    note,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: _mutedColor,
+                      fontSize: 10,
+                      height: 1.3,
+                      fontFamily: 'Inter',
+                    ),
+                  ),
+                ],
               ],
             ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            quantityLabel,
+            textAlign: TextAlign.right,
+            style: const TextStyle(
+              color: _primaryColor,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              fontFamily: 'Inter',
+            ),
+          ),
+        ],
+      ),
     );
   }
 

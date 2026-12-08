@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../controllers/diagnosis/diagnosis_controller.dart';
 import '../../models/diagnosis/diagnosis_model.dart';
 import '../widgets/bottom_navigation.dart';
+import '../widgets/notification_bell.dart';
 import 'kesehatan_riwayat_deteksi_view.dart';
 import 'kesehatan_riwayat_detail_view.dart';
 import 'kesehatan_unggah_foto_view.dart';
@@ -121,129 +123,130 @@ class _KesehatanViewState extends State<KesehatanView> {
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       extendBody: true,
-      body: Stack(
-        children: [
-          Container(color: primaryColor),
-          SafeArea(
-            bottom: false,
-            child: Column(
-              children: [
-                SizedBox(
-                  height: 112,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 32, 24, 16),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Kesehatan selada',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 25,
-                                  fontWeight: FontWeight.w700,
-                                  fontFamily: 'Inter',
-                                ),
-                              ),
-                              SizedBox(height: 5),
-                              Text(
-                                'Kenali kondisi tanaman, tangani lebih awal.',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontFamily: 'Inter',
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: () {
-                            Navigator.pushNamed(context, '/notifikasi');
-                          },
-                          icon: const Icon(
-                            Icons.notifications_none_rounded,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Container(
-                    width: double.infinity,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(28),
-                      ),
-                    ),
-                    child: AnimatedBuilder(
-                      animation: _diagnosisController,
-                      builder: (context, _) {
-                        return SingleChildScrollView(
-                          padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _buildHeroCard(),
-                              const SizedBox(height: 12),
-                              _buildStartButton(context),
-                              const SizedBox(height: 10),
-                              _buildPhotoHint(),
-                              const SizedBox(height: 14),
-                              _buildSummary(),
-                              const SizedBox(height: 18),
-                              _buildHistoryHeader(context),
-                              const SizedBox(height: 8),
-                              if (_diagnosisController.errorMessage != null &&
-                                  _diagnosisController.diagnoses.isEmpty)
-                                _buildLoadError(),
-                              if (_isLoadingOverview &&
-                                  _diagnosisController.diagnoses.isEmpty)
-                                const Padding(
-                                  padding: EdgeInsets.symmetric(vertical: 18),
-                                  child: Center(
-                                    child: SizedBox(
-                                      width: 22,
-                                      height: 22,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: primaryColor,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ..._diagnosisController.diagnoses
-                                  .take(3)
-                                  .map(
-                                    (item) => _buildHistoryItem(context, item),
-                                  ),
-                              if (!_isLoadingOverview &&
-                                  _diagnosisController.errorMessage == null &&
-                                  _diagnosisController.diagnoses.isEmpty)
-                                _buildEmptyHistory(),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              ],
+      body: SizedBox.expand(
+        child: Stack(
+          children: [
+            // Fixed green header background; the white content sheet fills below it.
+            const Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 190,
+              child: ColoredBox(color: primaryColor),
             ),
-          ),
-        ],
+            Positioned.fill(
+              top: 136,
+              child: Container(
+                width: double.infinity,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                ),
+                child: AnimatedBuilder(
+                  animation: _diagnosisController,
+                  builder: (context, _) {
+                    return SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildHeroCard(),
+                          const SizedBox(height: 12),
+                          _buildStartButton(context),
+                          const SizedBox(height: 10),
+                          _buildPhotoHint(),
+                          const SizedBox(height: 14),
+                          _buildSummary(),
+                          const SizedBox(height: 18),
+                          _buildHistoryHeader(context),
+                          const SizedBox(height: 8),
+                          if (_diagnosisController.errorMessage != null &&
+                              _diagnosisController.diagnoses.isEmpty)
+                            _buildLoadError(),
+                          if (_isLoadingOverview &&
+                              _diagnosisController.diagnoses.isEmpty)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 18),
+                              child: Center(
+                                child: SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: primaryColor,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ..._diagnosisController.diagnoses
+                              .take(3)
+                              .map((item) => _buildHistoryItem(context, item)),
+                          if (!_isLoadingOverview &&
+                              _diagnosisController.errorMessage == null &&
+                              _diagnosisController.diagnoses.isEmpty)
+                            _buildEmptyHistory(),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+            Positioned(top: 0, left: 0, right: 0, child: _buildHeader(context)),
+          ],
+        ),
       ),
       bottomNavigationBar: const BottomNavigation(currentIndex: 3),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 32, 24, 0),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Kesehatan selada',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.inter(
+                      color: Colors.white,
+                      fontSize: 23,
+                      fontWeight: FontWeight.w700,
+                      height: 1.2,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Kenali kondisi tanaman, tangani lebih awal.',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.inter(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            const NotificationBell(),
+          ],
+        ),
+      ),
     );
   }
 

@@ -48,7 +48,9 @@ class _KalkulasiHppViewState extends State<KalkulasiHppView> {
       if (holes == null || holes < 1) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Jumlah lubang tanam harus berupa angka lebih dari 0.'),
+            content: Text(
+              'Jumlah lubang tanam harus berupa angka lebih dari 0.',
+            ),
           ),
         );
         return;
@@ -190,11 +192,7 @@ class _KalkulasiHppViewState extends State<KalkulasiHppView> {
       ),
       child: const Row(
         children: [
-          Icon(
-            Icons.calculate_outlined,
-            color: primaryColor,
-            size: 20,
-          ),
+          Icon(Icons.calculate_outlined, color: primaryColor, size: 20),
           SizedBox(width: 12),
           Expanded(
             child: Column(

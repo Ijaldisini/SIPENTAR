@@ -33,10 +33,10 @@ class DashboardNotificationBadge extends StatelessWidget {
       onPressed: onPressed,
       tooltip: tooltip,
       padding: EdgeInsets.zero,
-      constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+      constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
       icon: SizedBox(
-        width: 34,
-        height: 34,
+        width: 30,
+        height: 30,
         child: Stack(
           clipBehavior: Clip.none,
           children: [
@@ -44,13 +44,13 @@ class DashboardNotificationBadge extends StatelessWidget {
               child: Icon(
                 Icons.notifications_none_rounded,
                 color: Colors.white,
-                size: 23,
+                size: 22,
               ),
             ),
             if (visibleCount)
               Positioned(
-                top: -4,
-                right: -4,
+                top: -2,
+                right: -2,
                 child: Container(
                   key: badgeKey,
                   constraints: const BoxConstraints(

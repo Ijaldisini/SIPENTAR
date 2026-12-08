@@ -469,11 +469,7 @@ class _PembagianKasViewState extends State<PembagianKasView> {
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.info_outline_rounded,
-            color: primaryColor,
-            size: 18,
-          ),
+          Icon(Icons.info_outline_rounded, color: primaryColor, size: 18),
           SizedBox(width: 9),
           Expanded(
             child: Text(
@@ -520,11 +516,7 @@ class _PembagianKasViewState extends State<PembagianKasView> {
       ),
       child: Column(
         children: [
-          const Icon(
-            Icons.cloud_off_outlined,
-            color: expenseColor,
-            size: 30,
-          ),
+          const Icon(Icons.cloud_off_outlined, color: expenseColor, size: 30),
           const SizedBox(height: 8),
           const Text(
             'Data alokasi kas gagal dimuat',
@@ -577,7 +569,11 @@ class _PembagianKasViewState extends State<PembagianKasView> {
       padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
       child: const Column(
         children: [
-          Icon(Icons.account_balance_wallet_outlined, color: primaryColor, size: 32),
+          Icon(
+            Icons.account_balance_wallet_outlined,
+            color: primaryColor,
+            size: 32,
+          ),
           SizedBox(height: 10),
           Text(
             'Belum ada data alokasi kas',

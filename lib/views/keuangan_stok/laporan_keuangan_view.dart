@@ -127,9 +127,7 @@ class _LaporanKeuanganViewState extends State<LaporanKeuanganView> {
             child: Container(
               decoration: const BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(28),
-                ),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
               ),
               child: Column(
                 children: [
@@ -203,10 +201,7 @@ class _LaporanKeuanganViewState extends State<LaporanKeuanganView> {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
           color: Colors.white,
-          border: Border.all(
-            color: LaporanKeuanganView.borderColor,
-            width: 1,
-          ),
+          border: Border.all(color: LaporanKeuanganView.borderColor, width: 1),
           borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
@@ -316,10 +311,7 @@ class _LaporanKeuanganViewState extends State<LaporanKeuanganView> {
             ),
           ),
           const SizedBox(height: 10),
-          const Divider(
-            color: LaporanKeuanganView.borderColor,
-            height: 1,
-          ),
+          const Divider(color: LaporanKeuanganView.borderColor, height: 1),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -388,10 +380,7 @@ class _LaporanKeuanganViewState extends State<LaporanKeuanganView> {
   }
 
   Widget _buildCashflowComparison(LaporanKeuanganModel report) {
-    final maximum = math.max(
-      report.totalPemasukan,
-      report.totalPengeluaran,
-    );
+    final maximum = math.max(report.totalPemasukan, report.totalPengeluaran);
     final incomeHeight = maximum <= 0
         ? 4.0
         : 82 * report.totalPemasukan / maximum;
@@ -404,10 +393,7 @@ class _LaporanKeuanganViewState extends State<LaporanKeuanganView> {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(
-          color: LaporanKeuanganView.borderColor,
-          width: 1,
-        ),
+        border: Border.all(color: LaporanKeuanganView.borderColor, width: 1),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -515,9 +501,7 @@ class _LaporanKeuanganViewState extends State<LaporanKeuanganView> {
           height: barHeight,
           decoration: BoxDecoration(
             color: color,
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(4),
-            ),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
           ),
         ),
         const SizedBox(height: 6),
@@ -540,10 +524,7 @@ class _LaporanKeuanganViewState extends State<LaporanKeuanganView> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(
-          color: LaporanKeuanganView.borderColor,
-          width: 1,
-        ),
+        border: Border.all(color: LaporanKeuanganView.borderColor, width: 1),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -562,34 +543,22 @@ class _LaporanKeuanganViewState extends State<LaporanKeuanganView> {
             label: 'Total pemasukan',
             amount: _formatRupiah(report.totalPemasukan),
           ),
-          const Divider(
-            color: LaporanKeuanganView.borderColor,
-            height: 18,
-          ),
+          const Divider(color: LaporanKeuanganView.borderColor, height: 18),
           _buildReportRow(
             label: 'Total pengeluaran',
             amount: _formatRupiah(report.totalPengeluaran),
           ),
-          const Divider(
-            color: LaporanKeuanganView.borderColor,
-            height: 18,
-          ),
+          const Divider(color: LaporanKeuanganView.borderColor, height: 18),
           _buildReportRow(
             label: 'Kas operasional',
             amount: _formatRupiah(report.totalKasOperasional),
           ),
-          const Divider(
-            color: LaporanKeuanganView.borderColor,
-            height: 18,
-          ),
+          const Divider(color: LaporanKeuanganView.borderColor, height: 18),
           _buildReportRow(
             label: 'Laba bersih',
             amount: _formatRupiah(report.totalLabaBersih),
           ),
-          const Divider(
-            color: LaporanKeuanganView.borderColor,
-            height: 18,
-          ),
+          const Divider(color: LaporanKeuanganView.borderColor, height: 18),
           _buildReportRow(
             label: 'Selisih periode',
             amount: _formatRupiah(report.selisih),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 class RiwayatBudidayaView extends StatefulWidget {
   const RiwayatBudidayaView({super.key});
 

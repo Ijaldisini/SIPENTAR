@@ -438,7 +438,9 @@ class _EditSemaiViewState extends State<EditSemaiView> {
           keyboardType: TextInputType.number,
           cursorColor: primaryColor,
           style: const TextStyle(color: textColor, fontSize: 14),
-          decoration: _inputDecoration(hintText: 'Masukkan jumlah lubang tanam'),
+          decoration: _inputDecoration(
+            hintText: 'Masukkan jumlah lubang tanam',
+          ),
           validator: (value) {
             final number = int.tryParse((value ?? '').trim());
             if (number == null || number < 1) {

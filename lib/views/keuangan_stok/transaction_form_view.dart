@@ -302,7 +302,9 @@ class _TransactionFormViewState extends State<TransactionFormView> {
     final isSelected = selectedType == type;
 
     return GestureDetector(
-      onTap: _controller.isSubmitting ? null : () => _changeTransactionType(type),
+      onTap: _controller.isSubmitting
+          ? null
+          : () => _changeTransactionType(type),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         alignment: Alignment.center,
@@ -388,10 +390,7 @@ class _TransactionFormViewState extends State<TransactionFormView> {
               const SizedBox(height: 5),
               Text(
                 fieldState.errorText!,
-                style: const TextStyle(
-                  color: Color(0xFFAE4E3D),
-                  fontSize: 11,
-                ),
+                style: const TextStyle(color: Color(0xFFAE4E3D), fontSize: 11),
               ),
             ],
           ],
@@ -503,10 +502,7 @@ class _TransactionFormViewState extends State<TransactionFormView> {
             const SizedBox(height: 5),
             const Text(
               'Batas persentase mengikuti pengaturan backend.',
-              style: TextStyle(
-                color: Color(0xFF70786B),
-                fontSize: 10,
-              ),
+              style: TextStyle(color: Color(0xFF70786B), fontSize: 10),
             ),
           ],
         );
@@ -666,7 +662,9 @@ class _TransactionFormViewState extends State<TransactionFormView> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: primaryColor,
                     foregroundColor: Colors.white,
-                    disabledBackgroundColor: primaryColor.withValues(alpha: 0.65),
+                    disabledBackgroundColor: primaryColor.withValues(
+                      alpha: 0.65,
+                    ),
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),

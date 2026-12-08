@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../controllers/budidaya/budidaya_controller.dart';
 import '../../controllers/panen/panen_controller.dart';
 import '../../models/budidaya/budidaya_model.dart';
 import '../../models/panen/panen_model.dart';
 import '../widgets/bottom_navigation.dart';
+import '../widgets/notification_bell.dart';
 import 'riwayat_budidaya_view.dart';
 
 class BudidayaView extends StatefulWidget {
@@ -195,128 +197,104 @@ class _BudidayaViewState extends State<BudidayaView> {
       // The green header is painted by _buildHeader(), not by the Scaffold.
       backgroundColor: Colors.white,
       extendBody: true,
-      body: Stack(
-        children: [
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 160,
-            child: _buildHeader(context),
-          ),
-          Positioned(
-            top: 136,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-              ),
-              child: AnimatedBuilder(
-                animation: Listenable.merge([
-                  _budidayaController,
-                  _panenController,
-                ]),
-                builder: (context, _) {
-                  return RefreshIndicator(
-                    color: primaryColor,
-                    onRefresh: _refreshCurrentTab,
-                    child: SingleChildScrollView(
-                      controller: _scrollController,
-                      physics: const AlwaysScrollableScrollPhysics(
-                        parent: BouncingScrollPhysics(),
+      body: SizedBox.expand(
+        child: Stack(
+          children: [
+            const Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 190,
+              child: ColoredBox(color: primaryColor),
+            ),
+            Positioned.fill(
+              top: 136,
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                ),
+                child: AnimatedBuilder(
+                  animation: Listenable.merge([
+                    _budidayaController,
+                    _panenController,
+                  ]),
+                  builder: (context, _) {
+                    return RefreshIndicator(
+                      color: primaryColor,
+                      onRefresh: _refreshCurrentTab,
+                      child: SingleChildScrollView(
+                        controller: _scrollController,
+                        physics: const AlwaysScrollableScrollPhysics(
+                          parent: BouncingScrollPhysics(),
+                        ),
+                        padding: const EdgeInsets.fromLTRB(16, 18, 16, 110),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildTabSelector(),
+                            const SizedBox(height: 12),
+                            if (selectedTab == 0)
+                              _buildBudidayaContent()
+                            else
+                              _buildHarvestContent(),
+                          ],
+                        ),
                       ),
-                      padding: const EdgeInsets.fromLTRB(16, 18, 16, 110),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildTabSelector(),
-                          const SizedBox(height: 12),
-                          if (selectedTab == 0)
-                            _buildBudidayaContent()
-                          else
-                            _buildHarvestContent(),
-                        ],
-                      ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ),
-          ),
-        ],
+            Positioned(top: 0, left: 0, right: 0, child: _buildHeader(context)),
+          ],
+        ),
       ),
       bottomNavigationBar: const BottomNavigation(currentIndex: 2),
     );
   }
 
   Widget _buildHeader(BuildContext context) {
-    return Container(
-      color: primaryColor,
-      padding: EdgeInsets.fromLTRB(
-        20,
-        MediaQuery.paddingOf(context).top + 24,
-        20,
-        0,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Budidaya & Panen',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 32, 24, 0),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Budidaya & Panen',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.inter(
+                      color: Colors.white,
+                      fontSize: 23,
+                      fontWeight: FontWeight.w700,
+                      height: 1.2,
+                    ),
                   ),
-                ),
-                SizedBox(height: 5),
-                Text(
-                  'Pantau usia tanaman dan rencana panen.',
-                  style: TextStyle(color: Colors.white, fontSize: 11),
-                ),
-              ],
+                  const SizedBox(height: 4),
+                  Text(
+                    'Pantau usia tanaman dan rencana panen.',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.inter(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              IconButton(
-                onPressed: () {
-                  Navigator.pushNamed(context, '/notifikasi');
-                },
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints.tightFor(
-                  width: 34,
-                  height: 34,
-                ),
-                icon: const Icon(
-                  Icons.notifications_none_rounded,
-                  color: Colors.white,
-                  size: 23,
-                ),
-              ),
-              Positioned(
-                top: 0,
-                right: 0,
-                child: Container(
-                  width: 7,
-                  height: 7,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFF4D58A),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
+            const SizedBox(width: 12),
+            const NotificationBell(),
+          ],
+        ),
       ),
     );
   }
@@ -417,19 +395,17 @@ class _BudidayaViewState extends State<BudidayaView> {
     );
   }
 
-  Widget _buildBudidayaSummary({
-    required int total,
-    required int totalPlants,
-  }) {
+  Widget _buildBudidayaSummary({required int total, required int totalPlants}) {
     final today = _dateOnly(DateTime.now());
-    final nextHarvests = _panensForSelectedMonth
-        .where(
-          (item) =>
-              item.status == PanenModel.statusTerjadwal &&
-              !_dateOnly(item.tanggalPanen).isBefore(today),
-        )
-        .toList()
-      ..sort((a, b) => a.tanggalPanen.compareTo(b.tanggalPanen));
+    final nextHarvests =
+        _panensForSelectedMonth
+            .where(
+              (item) =>
+                  item.status == PanenModel.statusTerjadwal &&
+                  !_dateOnly(item.tanggalPanen).isBefore(today),
+            )
+            .toList()
+          ..sort((a, b) => a.tanggalPanen.compareTo(b.tanggalPanen));
 
     final nearestHarvest = nextHarvests.isEmpty
         ? null
@@ -462,15 +438,9 @@ class _BudidayaViewState extends State<BudidayaView> {
           const SizedBox(height: 3),
           Row(
             children: [
-              Expanded(
-                child: _summaryItem('$total', 'Batch aktif'),
-              ),
-              Expanded(
-                child: _summaryItem('$totalPlants', 'Lubang tanam'),
-              ),
-              Expanded(
-                child: _summaryItem(harvestLabel, 'Panen terdekat'),
-              ),
+              Expanded(child: _summaryItem('$total', 'Batch aktif')),
+              Expanded(child: _summaryItem('$totalPlants', 'Lubang tanam')),
+              Expanded(child: _summaryItem(harvestLabel, 'Panen terdekat')),
             ],
           ),
         ],
@@ -537,9 +507,7 @@ class _BudidayaViewState extends State<BudidayaView> {
         TextButton(
           onPressed: () {
             Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => const RiwayatBudidayaView(),
-              ),
+              MaterialPageRoute(builder: (_) => const RiwayatBudidayaView()),
             );
           },
           style: TextButton.styleFrom(
@@ -628,10 +596,11 @@ class _BudidayaViewState extends State<BudidayaView> {
         ? 'Meja ${item.mejaId}'
         : 'Meja ${item.meja!.nomorMeja}';
 
-    final relatedPanens = _panenController.panens
-        .where((panen) => panen.budidayaId == item.id)
-        .toList()
-      ..sort((a, b) => a.tanggalPanen.compareTo(b.tanggalPanen));
+    final relatedPanens =
+        _panenController.panens
+            .where((panen) => panen.budidayaId == item.id)
+            .toList()
+          ..sort((a, b) => a.tanggalPanen.compareTo(b.tanggalPanen));
 
     PanenModel? nextPanen;
     for (final panen in relatedPanens) {

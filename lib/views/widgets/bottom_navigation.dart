@@ -3,7 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class BottomNavigation extends StatelessWidget {
+class BottomNavigation extends StatefulWidget {
   final int currentIndex;
 
   const BottomNavigation({super.key, required this.currentIndex});
@@ -39,11 +39,29 @@ class BottomNavigation extends StatelessWidget {
     ),
   ];
 
-  void _navigateToPage(BuildContext context, int index) {
-    if (index == currentIndex) return;
+  @override
+  State<BottomNavigation> createState() => _BottomNavigationState();
+}
 
-    Navigator.of(context)
-        .pushNamedAndRemoveUntil(_items[index].route, (route) => false);
+class _BottomNavigationState extends State<BottomNavigation> {
+  bool _isNavigating = false;
+
+  Future<void> _navigateToPage(int index) async {
+    if (index == widget.currentIndex || _isNavigating || !mounted) return;
+
+    setState(() => _isNavigating = true);
+
+    try {
+      await Navigator.of(context).pushNamedAndRemoveUntil(
+        BottomNavigation._items[index].route,
+        (route) => false,
+      );
+    } catch (error) {
+      // Buka kembali interaksi hanya jika route gagal dibuat.
+      if (mounted) {
+        setState(() => _isNavigating = false);
+      }
+    }
   }
 
   @override
@@ -106,9 +124,11 @@ class BottomNavigation extends StatelessWidget {
                 ),
 
                 child: Row(
-                  children: List.generate(_items.length, (index) {
-                    final item = _items[index];
-                    final isSelected = currentIndex == index;
+                  children: List.generate(BottomNavigation._items.length, (
+                    index,
+                  ) {
+                    final item = BottomNavigation._items[index];
+                    final isSelected = widget.currentIndex == index;
 
                     return Expanded(
                       child: Padding(
@@ -121,7 +141,9 @@ class BottomNavigation extends StatelessWidget {
                           child: InkWell(
                             borderRadius: BorderRadius.circular(25),
 
-                            onTap: () => _navigateToPage(context, index),
+                            onTap: _isNavigating
+                                ? null
+                                : () => _navigateToPage(index),
 
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 200),
@@ -154,8 +176,8 @@ class BottomNavigation extends StatelessWidget {
                                     item.icon,
                                     size: 21,
                                     color: isSelected
-                                        ? primaryColor
-                                        : darkColor,
+                                        ? BottomNavigation.primaryColor
+                                        : BottomNavigation.darkColor,
                                   ),
 
                                   const SizedBox(height: 2),
@@ -167,7 +189,7 @@ class BottomNavigation extends StatelessWidget {
                                     textAlign: TextAlign.center,
 
                                     style: GoogleFonts.inter(
-                                      color: darkColor,
+                                      color: BottomNavigation.darkColor,
                                       fontSize: labelFontSize,
                                       fontWeight: FontWeight.w600,
                                     ),

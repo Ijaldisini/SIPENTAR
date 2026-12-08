@@ -35,6 +35,16 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         fontFamily: GoogleFonts.inter().fontFamily,
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: {
+            TargetPlatform.android: SipentarPageTransitionsBuilder(),
+            TargetPlatform.iOS: SipentarPageTransitionsBuilder(),
+            TargetPlatform.linux: SipentarPageTransitionsBuilder(),
+            TargetPlatform.macOS: SipentarPageTransitionsBuilder(),
+            TargetPlatform.windows: SipentarPageTransitionsBuilder(),
+            TargetPlatform.fuchsia: SipentarPageTransitionsBuilder(),
+          },
+        ),
       ),
       routes: {
         '/welcome': (context) => const WelcomeView(),
@@ -70,6 +80,40 @@ class MyApp extends StatelessWidget {
         '/akun': (context) => const AkunView(),
       },
       home: homeOverride ?? const SplashView(),
+    );
+  }
+}
+
+/// Satu transisi yang konsisten untuk seluruh route Material SIPENTAR.
+///
+/// Fade + pergeseran horizontal yang sangat tipis membuat perpindahan terasa
+/// halus tanpa menggeser layout halaman secara mencolok. Durasi route tetap
+/// mengikuti MaterialPageRoute (default Flutter sekitar 300 ms).
+class SipentarPageTransitionsBuilder extends PageTransitionsBuilder {
+  const SipentarPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+
+    final slide = Tween<Offset>(
+      begin: const Offset(0.012, 0),
+      end: Offset.zero,
+    ).animate(curved);
+
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(position: slide, child: child),
     );
   }
 }

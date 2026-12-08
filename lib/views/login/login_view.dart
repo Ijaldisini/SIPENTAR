@@ -124,259 +124,268 @@ class _LoginViewState extends State<LoginView> {
 
           final showHero = !keyboardOpen && !isLandscape;
 
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              Positioned.fill(
-                child: Image.asset(
-                  'assets/images/background_welcome_page.png',
-                  fit: BoxFit.cover,
-                  alignment: Alignment.center,
-                ),
-              ),
-
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.black.withValues(alpha: 0.0),
-                        Colors.black.withValues(alpha: 0.40),
-                        Colors.black.withValues(alpha: 0.80),
-                      ],
-                      stops: const [0.0, 0.60, 1.0],
+          return ClipRect(
+            child: Stack(
+              fit: StackFit.expand,
+              clipBehavior: Clip.hardEdge,
+              children: [
+                // Slight overscan prevents a 1–2 px seam on the device edges.
+                Positioned.fill(
+                  child: Transform.scale(
+                    scale: 1.015,
+                    child: Image.asset(
+                      'assets/images/background_welcome_page.png',
+                      fit: BoxFit.cover,
+                      alignment: Alignment.center,
                     ),
                   ),
                 ),
-              ),
 
-              if (!keyboardOpen)
-                Positioned(
-                  top: media.viewPadding.top + 16,
-                  left: horizontalPadding,
-                  right: horizontalPadding,
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: isTablet ? 600 : double.infinity,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          _buildHeaderButton(context, 'Sipentar'),
-                          _buildHeaderButton(context, 'Kembali'),
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.black.withValues(alpha: 0.0),
+                          Colors.black.withValues(alpha: 0.40),
+                          Colors.black.withValues(alpha: 0.80),
                         ],
+                        stops: const [0.0, 0.60, 1.0],
                       ),
                     ),
                   ),
                 ),
 
-              if (showHero)
+                if (!keyboardOpen)
+                  Positioned(
+                    top: media.viewPadding.top + 16,
+                    left: horizontalPadding,
+                    right: horizontalPadding,
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: isTablet ? 600 : double.infinity,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            _buildHeaderButton(context, 'Sipentar'),
+                            _buildHeaderButton(context, 'Kembali'),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+
+                if (showHero)
+                  Positioned(
+                    left: horizontalPadding,
+                    right: horizontalPadding,
+                    bottom: panelHeight + 24,
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: isTablet ? 600 : double.infinity,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Masuk untuk\nmelanjutkan.',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: headingFontSize,
+                                fontWeight: FontWeight.w800,
+                                height: 1.10,
+                                fontFamily: 'Inter',
+                              ),
+                            ),
+
+                            const SizedBox(height: 8),
+
+                            Text(
+                              'Isi data berikut untuk melanjutkan aktivitas '
+                              'di Sipentar.',
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.90),
+                                fontSize: descriptionFontSize,
+                                fontWeight: FontWeight.w400,
+                                height: 1.50,
+                                fontFamily: 'Inter',
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+
                 Positioned(
-                  left: horizontalPadding,
-                  right: horizontalPadding,
-                  bottom: panelHeight + 24,
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: isTablet ? 600 : double.infinity,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'Masuk untuk\nmelanjutkan.',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: headingFontSize,
-                              fontWeight: FontWeight.w800,
-                              height: 1.10,
-                              fontFamily: 'Inter',
-                            ),
-                          ),
-
-                          const SizedBox(height: 8),
-
-                          Text(
-                            'Isi data berikut untuk melanjutkan aktivitas '
-                            'di Sipentar.',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.90),
-                              fontSize: descriptionFontSize,
-                              fontWeight: FontWeight.w400,
-                              height: 1.50,
-                              fontFamily: 'Inter',
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-
-              Positioned(
-                top: panelTop,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: Container(
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.only(
+                  top: panelTop,
+                  left: -1,
+                  right: -1,
+                  bottom: -1,
+                  child: ClipRRect(
+                    borderRadius: const BorderRadius.only(
                       topLeft: Radius.circular(28),
                       topRight: Radius.circular(28),
                     ),
-                  ),
-                  child: SafeArea(
-                    top: false,
-                    bottom: !keyboardOpen,
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 560),
-                        child: SingleChildScrollView(
-                          physics: const ClampingScrollPhysics(),
-                          keyboardDismissBehavior:
-                              ScrollViewKeyboardDismissBehavior.onDrag,
-                          padding: EdgeInsets.fromLTRB(
-                            horizontalPadding,
-                            panelTopPadding,
-                            horizontalPadding,
-                            24,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              _buildInputField(
-                                label: 'Username',
-                                hint: 'Masukkan username',
-                                controller: _usernameController,
-                                inputHeight: inputHeight,
-                                isPassword: false,
+                    child: ColoredBox(
+                      color: Colors.white,
+                      child: SafeArea(
+                        top: false,
+                        bottom: !keyboardOpen,
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 560),
+                            child: SingleChildScrollView(
+                              physics: const ClampingScrollPhysics(),
+                              keyboardDismissBehavior:
+                                  ScrollViewKeyboardDismissBehavior.onDrag,
+                              padding: EdgeInsets.fromLTRB(
+                                horizontalPadding,
+                                panelTopPadding,
+                                horizontalPadding,
+                                24,
                               ),
-
-                              const SizedBox(height: 20),
-
-                              _buildInputField(
-                                label: 'Password',
-                                hint: 'Masukkan password',
-                                controller: _passwordController,
-                                inputHeight: inputHeight,
-                                isPassword: true,
-                              ),
-
-                              if (_authController.errorMessage != null) ...[
-                                const SizedBox(height: 16),
-
-                                Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFFFEDEA),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: const Color(0xFFE8B9B2),
-                                    ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _buildInputField(
+                                    label: 'Username',
+                                    hint: 'Masukkan username',
+                                    controller: _usernameController,
+                                    inputHeight: inputHeight,
+                                    isPassword: false,
                                   ),
-                                  child: Row(
-                                    children: [
-                                      const Icon(
-                                        Icons.error_outline_rounded,
-                                        color: Color(0xFFAE4E3D),
-                                        size: 20,
+
+                                  const SizedBox(height: 20),
+
+                                  _buildInputField(
+                                    label: 'Password',
+                                    hint: 'Masukkan password',
+                                    controller: _passwordController,
+                                    inputHeight: inputHeight,
+                                    isPassword: true,
+                                  ),
+
+                                  if (_authController.errorMessage != null) ...[
+                                    const SizedBox(height: 16),
+
+                                    Container(
+                                      width: double.infinity,
+                                      padding: const EdgeInsets.all(12),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFFFEDEA),
+                                        borderRadius: BorderRadius.circular(12),
+                                        border: Border.all(
+                                          color: const Color(0xFFE8B9B2),
+                                        ),
                                       ),
-
-                                      const SizedBox(width: 8),
-
-                                      Expanded(
-                                        child: Text(
-                                          _authController.errorMessage!,
-                                          style: const TextStyle(
+                                      child: Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.error_outline_rounded,
                                             color: Color(0xFFAE4E3D),
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w500,
-                                            fontFamily: 'Inter',
+                                            size: 20,
+                                          ),
+
+                                          const SizedBox(width: 8),
+
+                                          Expanded(
+                                            child: Text(
+                                              _authController.errorMessage!,
+                                              style: const TextStyle(
+                                                color: Color(0xFFAE4E3D),
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w500,
+                                                fontFamily: 'Inter',
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+
+                                  const SizedBox(height: 20),
+
+                                  SizedBox(
+                                    width: double.infinity,
+                                    height: buttonHeight,
+                                    child: ElevatedButton(
+                                      onPressed: _authController.isLoading
+                                          ? null
+                                          : _submitLogin,
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: primaryColor,
+                                        foregroundColor: Colors.white,
+                                        disabledBackgroundColor: primaryColor,
+                                        disabledForegroundColor: Colors.white,
+                                        elevation: 0,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            16,
                                           ),
                                         ),
                                       ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-
-                              const SizedBox(height: 20),
-
-                              SizedBox(
-                                width: double.infinity,
-                                height: buttonHeight,
-                                child: ElevatedButton(
-                                  onPressed: _authController.isLoading
-                                      ? null
-                                      : _submitLogin,
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: primaryColor,
-                                    foregroundColor: Colors.white,
-                                    disabledBackgroundColor: primaryColor,
-                                    disabledForegroundColor: Colors.white,
-                                    elevation: 0,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(16),
+                                      child: _authController.isLoading
+                                          ? const SizedBox(
+                                              width: 22,
+                                              height: 22,
+                                              child: CircularProgressIndicator(
+                                                color: Colors.white,
+                                                strokeWidth: 2,
+                                              ),
+                                            )
+                                          : const Text(
+                                              'Login',
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w700,
+                                                fontFamily: 'Inter',
+                                              ),
+                                            ),
                                     ),
                                   ),
-                                  child: _authController.isLoading
-                                      ? const SizedBox(
-                                          width: 22,
-                                          height: 22,
-                                          child: CircularProgressIndicator(
-                                            color: Colors.white,
-                                            strokeWidth: 2,
-                                          ),
-                                        )
-                                      : const Text(
-                                          'Login',
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w700,
-                                            fontFamily: 'Inter',
-                                          ),
-                                        ),
-                                ),
-                              ),
 
-                              const SizedBox(height: 12),
+                                  const SizedBox(height: 12),
 
-                              Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                  ),
-                                  child: Text(
-                                    'Hubungi pemilik untuk mendapat akses.',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: Colors.black.withValues(
-                                        alpha: 0.65,
+                                  Center(
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
                                       ),
-                                      fontSize: 14,
-                                      height: 1.4,
-                                      fontWeight: FontWeight.w400,
-                                      fontFamily: 'Inter',
+                                      child: Text(
+                                        'Hubungi pemilik untuk mendapat akses.',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color: Colors.black.withValues(
+                                            alpha: 0.65,
+                                          ),
+                                          fontSize: 14,
+                                          height: 1.4,
+                                          fontWeight: FontWeight.w400,
+                                          fontFamily: 'Inter',
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           );
         },
       ),

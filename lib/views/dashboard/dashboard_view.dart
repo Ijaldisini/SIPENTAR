@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../controllers/auth/auth_controller.dart';
 import '../../controllers/dashboard/dashboard_controller.dart';
-import '../../controllers/notifikasi/notifikasi_controller.dart';
 import '../../models/auth/user_model.dart';
 import '../widgets/bottom_navigation.dart';
+import '../widgets/notification_bell.dart';
+import '../../controllers/notifikasi/notification_read_center.dart';
 
 class DashboardView extends StatefulWidget {
   const DashboardView({super.key});
@@ -26,7 +28,6 @@ class _DashboardViewState extends State<DashboardView> {
 
   late final AuthController _authController;
   late final DashboardController _dashboardController;
-  late final NotifikasiController _notifikasiController;
 
   bool _isRestoringSession = true;
   String? _sessionError;
@@ -40,7 +41,6 @@ class _DashboardViewState extends State<DashboardView> {
 
     _authController = AuthController();
     _dashboardController = DashboardController();
-    _notifikasiController = NotifikasiController();
 
     _initializeDashboard();
   }
@@ -74,7 +74,7 @@ class _DashboardViewState extends State<DashboardView> {
 
       _currentRole = user.role.trim().toLowerCase();
 
-      unawaited(_notifikasiController.loadNotifikasis());
+      unawaited(NotificationReadCenter.instance.initialize());
 
       await _dashboardController.loadDashboard(role: _currentRole!);
     } catch (_) {
@@ -98,25 +98,17 @@ class _DashboardViewState extends State<DashboardView> {
       return;
     }
 
-    await Future.wait<bool>([
+    await Future.wait<void>([
       _dashboardController.refreshDashboard(),
-      _notifikasiController.refreshNotifikasis(),
+      NotificationReadCenter.instance.refresh(),
     ]);
   }
 
-  Future<void> _openNotifications() async {
-    await Navigator.pushNamed(context, '/notifikasi');
-
-    if (!mounted) return;
-
-    await _notifikasiController.refreshNotifikasis();
-  }
 
   @override
   void dispose() {
     _authController.dispose();
     _dashboardController.dispose();
-    _notifikasiController.dispose();
 
     super.dispose();
   }
@@ -144,76 +136,64 @@ class _DashboardViewState extends State<DashboardView> {
         body: LayoutBuilder(
           builder: (context, constraints) {
             final screenWidth = constraints.maxWidth;
-            final topInset = MediaQuery.viewPaddingOf(context).top;
-
-            final scale = (screenWidth / 412)
-                .clamp(0.85, 1.15)
-                .toDouble();
-
-            // Tambahkan inset status bar karena body sekarang full-screen.
-            final headerHeight = topInset +
-                (screenWidth * 0.33).clamp(124.0, 152.0).toDouble();
-
             final contentPadding = (screenWidth * 0.058)
                 .clamp(16.0, 24.0)
                 .toDouble();
 
-            return Stack(
-              children: [
-                // Header hijau meluas ke belakang status bar.
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: headerHeight + 24 * scale,
-                  child: _buildHeader(context),
-                ),
+            return SizedBox.expand(
+              child: Stack(
+                children: [
+                  // Green header background uses the same fixed height as AkunView.
+                  const Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 190,
+                    child: ColoredBox(color: primaryColor),
+                  ),
 
-                // Panel putih overlap dengan header dan scroll di belakang
-                // navbar agar BackdropFilter dapat menangkap konten ini.
-                Positioned(
-                  top: headerHeight,
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: Container(
-                    width: double.infinity,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(28),
+                  // White sheet starts at the same y=136 as AkunView.
+                  Positioned.fill(
+                    top: 136,
+                    child: Container(
+                      width: double.infinity,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(28),
+                        ),
                       ),
-                    ),
-                    child: RefreshIndicator(
-                      color: primaryColor,
-                      onRefresh: _refreshDashboard,
-                      child: SingleChildScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(
-                          parent: BouncingScrollPhysics(),
-                        ),
-                        padding: EdgeInsets.fromLTRB(
-                          contentPadding,
-                          contentPadding,
-                          contentPadding,
-                          100,
-                        ),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 600),
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: Column(
-                                children: [
-                                  _buildCultivationCard(),
-                                  const SizedBox(height: 12),
-                                  _buildFinanceStockCard(),
-                                  const SizedBox(height: 12),
-                                  _buildHealthCard(),
-                                  if (_isOwner) ...[
+                      child: RefreshIndicator(
+                        color: primaryColor,
+                        onRefresh: _refreshDashboard,
+                        child: SingleChildScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(
+                            parent: BouncingScrollPhysics(),
+                          ),
+                          padding: EdgeInsets.fromLTRB(
+                            contentPadding,
+                            contentPadding,
+                            contentPadding,
+                            100,
+                          ),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 600),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: Column(
+                                  children: [
+                                    _buildCultivationCard(),
                                     const SizedBox(height: 12),
-                                    _buildEmployeeCard(),
+                                    _buildFinanceStockCard(),
+                                    const SizedBox(height: 12),
+                                    _buildHealthCard(),
+                                    if (_isOwner) ...[
+                                      const SizedBox(height: 12),
+                                      _buildEmployeeCard(),
+                                    ],
                                   ],
-                                ],
+                                ),
                               ),
                             ),
                           ),
@@ -221,8 +201,14 @@ class _DashboardViewState extends State<DashboardView> {
                       ),
                     ),
                   ),
-                ),
-              ],
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: _buildHeader(context),
+                  ),
+                ],
+              ),
             );
           },
         ),
@@ -233,100 +219,46 @@ class _DashboardViewState extends State<DashboardView> {
   }
 
   Widget _buildHeader(BuildContext context) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
-
-    final scale = (screenWidth / 412).clamp(0.85, 1.15).toDouble();
-
-    final topInset = MediaQuery.viewPaddingOf(context).top;
-
-    return Container(
-      color: primaryColor,
-
-      // Posisi teks tetap nyaman di bawah status bar, tetapi warna header
-      // hijau tetap memenuhi area status bar seperti pada LoginView.
-      padding: EdgeInsets.fromLTRB(
-        24 * scale,
-        topInset + 12 * scale,
-        24 * scale,
-        12,
-      ),
-
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Lacak budidaya dan\nkesehatan selada.',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 28 * scale,
-                    fontWeight: FontWeight.w800,
-                    height: 1.10,
-                    fontFamily: 'Inter',
-                  ),
-                ),
-
-                SizedBox(height: 5 * scale),
-
-                Text(
-                  'Pantau budidaya dan kesehatan tanaman.',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 13 * scale,
-                    fontWeight: FontWeight.w400,
-                    height: 1.40,
-                    fontFamily: 'Inter',
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          AnimatedBuilder(
-            animation: _notifikasiController,
-            builder: (context, _) {
-              final hasNotification = _notifikasiController.totalNotifikasi > 0;
-
-              return IconButton(
-                onPressed: _openNotifications,
-                padding: EdgeInsets.zero,
-                constraints: BoxConstraints.tightFor(
-                  width: 32 * scale,
-                  height: 32 * scale,
-                ),
-
-                icon: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Icon(
-                      Icons.notifications_none_rounded,
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 32, 24, 0),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Lacak budidaya dan\nkesehatan selada.',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.inter(
                       color: Colors.white,
-                      size: 25 * scale,
+                      fontSize: 23,
+                      fontWeight: FontWeight.w700,
+                      height: 1.2,
                     ),
-
-                    if (hasNotification)
-                      Positioned(
-                        top: 0,
-                        right: -1,
-                        child: Container(
-                          width: 7 * scale,
-                          height: 7 * scale,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFF4D58A),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Pantau budidaya dan kesehatan tanaman.',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.inter(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            const NotificationBell(),
+          ],
+        ),
       ),
     );
   }

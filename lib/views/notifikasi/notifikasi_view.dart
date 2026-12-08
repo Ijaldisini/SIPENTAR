@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../controllers/notifikasi/notifikasi_controller.dart';
+import '../../controllers/notifikasi/notification_read_center.dart';
 import '../../models/notifikasi/notifikasi_model.dart';
 
 class NotifikasiView extends StatefulWidget {
@@ -27,100 +29,171 @@ class _NotifikasiViewState extends State<NotifikasiView> {
   static const Color warningBackground = Color(0xFFF8E7BD);
 
   late final NotifikasiController _controller;
-  late final bool _ownsController;
+  late final bool _usesSharedCenter;
+  NotificationReadCenter? _readCenter;
 
   @override
   void initState() {
     super.initState();
-    _ownsController = widget.controller == null;
-    _controller = widget.controller ?? NotifikasiController();
-    unawaited(_controller.loadNotifikasis());
+    _usesSharedCenter = widget.controller == null;
+    if (_usesSharedCenter) {
+      _readCenter = NotificationReadCenter.instance;
+      _controller = _readCenter!.controller;
+      unawaited(_loadAndMarkVisibleAsRead());
+    } else {
+      _controller = widget.controller!;
+      unawaited(_controller.loadNotifikasis());
+    }
+  }
+
+  Future<void> _loadAndMarkVisibleAsRead() async {
+    final center = _readCenter;
+    if (center == null) return;
+
+    await center.initialize();
+    if (!mounted) return;
+
+    await center.markAllAsRead();
   }
 
   @override
   void dispose() {
-    if (_ownsController) {
-      _controller.dispose();
-    }
+    // Controller bersama dikelola oleh NotificationReadCenter.
+    // Controller yang diinjeksi juga tetap menjadi tanggung jawab parent.
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: primaryColor,
-      body: Stack(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+        systemNavigationBarColor: Colors.white,
+        systemNavigationBarDividerColor: Colors.transparent,
+        systemNavigationBarIconBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: primaryColor,
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            final horizontalPadding = (constraints.maxWidth * 0.058)
+                .clamp(18.0, 24.0)
+                .toDouble();
+
+            return Stack(
+              children: [
+                // Lapisan hijau dibuat paling belakang.
+                const Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 160,
+                  child: ColoredBox(color: primaryColor),
+                ),
+
+                // Panel putih harus dirender SETELAH background hijau.
+                // Dengan urutan ini, panel menutupi bagian bawah header
+                // dan sudut atasnya tetap terlihat membulat seperti Figma.
+                Positioned(
+                  top: 104,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(28),
+                      ),
+                    ),
+                    child: AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, _) {
+                        return RefreshIndicator(
+                          color: primaryColor,
+                          onRefresh: _refreshNotifications,
+                          child: SingleChildScrollView(
+                            physics: const AlwaysScrollableScrollPhysics(
+                              parent: BouncingScrollPhysics(),
+                            ),
+                            padding: EdgeInsets.fromLTRB(
+                              horizontalPadding,
+                              16,
+                              horizontalPadding,
+                              28,
+                            ),
+                            child: Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 620,
+                                ),
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  child: _buildContent(),
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+
+                // Hanya isi header yang ditaruh di depan panel.
+                // Container ini transparan, jadi tidak menutupi panel putih.
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 104,
+                  child: _buildHeader(context),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        24,
+        MediaQuery.paddingOf(context).top + 28,
+        24,
+        0,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header hijau dipertahankan dari desain Notifikasi sebelumnya.
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 160,
-            child: Container(
-              color: primaryColor,
-              padding: EdgeInsets.fromLTRB(
-                20,
-                MediaQuery.paddingOf(context).top + 28,
-                20,
-                0,
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.maybePop(context),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(
-                      minWidth: 28,
-                      minHeight: 32,
-                    ),
-                    icon: const Icon(
-                      Icons.arrow_back_rounded,
-                      color: Colors.white,
-                      size: 23,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    'Notifikasi',
-                    style: GoogleFonts.inter(
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
+          IconButton(
+            onPressed: () => Navigator.maybePop(context),
+            tooltip: 'Kembali',
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(
+              minWidth: 30,
+              minHeight: 30,
+            ),
+            icon: const Icon(
+              Icons.arrow_back_rounded,
+              color: Colors.white,
+              size: 23,
             ),
           ),
-
-          // Panel putih, radius, padding, dan perilaku scroll tetap mengikuti UI lama.
-          Positioned(
-            top: 104,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Container(
-              decoration: const BoxDecoration(
+          const SizedBox(width: 12),
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: Text(
+              'Notifikasi',
+              style: GoogleFonts.inter(
                 color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-              ),
-              child: AnimatedBuilder(
-                animation: _controller,
-                builder: (context, _) {
-                  return RefreshIndicator(
-                    color: primaryColor,
-                    onRefresh: _refreshNotifications,
-                    child: SingleChildScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(
-                        parent: BouncingScrollPhysics(),
-                      ),
-                      padding: const EdgeInsets.fromLTRB(18, 16, 18, 28),
-                      child: _buildContent(),
-                    ),
-                  );
-                },
+                fontSize: 23,
+                fontWeight: FontWeight.w700,
+                height: 1.2,
               ),
             ),
           ),
@@ -130,6 +203,15 @@ class _NotifikasiViewState extends State<NotifikasiView> {
   }
 
   Future<void> _refreshNotifications() async {
+    final center = _readCenter;
+    if (_usesSharedCenter && center != null) {
+      await center.refresh();
+      if (mounted) {
+        await center.markAllAsRead();
+      }
+      return;
+    }
+
     await _controller.refreshNotifikasis();
   }
 
@@ -138,32 +220,33 @@ class _NotifikasiViewState extends State<NotifikasiView> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Stok perlu diperhatikan',
+          'Hari ini',
           style: GoogleFonts.inter(
             color: textColor,
-            fontSize: 12,
+            fontSize: 13,
             fontWeight: FontWeight.w700,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         if (_controller.isLoading && !_controller.hasLoaded)
           _buildLoadingState()
         else if (_controller.errorMessage != null && !_controller.hasLoaded)
           _buildInitialErrorState(_controller.errorMessage!)
         else if (_controller.isEmpty && _controller.errorMessage != null) ...[
           _buildRefreshErrorBanner(_controller.errorMessage!),
+          const SizedBox(height: 10),
           _buildEmptyState(),
         ] else if (_controller.isEmpty)
           _buildEmptyState()
         else if (_controller.hasNotifications) ...[
           if (_controller.errorMessage != null) ...[
             _buildRefreshErrorBanner(_controller.errorMessage!),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
           ],
           ..._controller.notifikasis.map(
             (notification) => Padding(
               key: ValueKey('notification-item-${notification.id}'),
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: 10),
               child: _buildNotificationCard(notification),
             ),
           ),
@@ -176,10 +259,10 @@ class _NotifikasiViewState extends State<NotifikasiView> {
   Widget _buildLoadingState() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 28),
       decoration: BoxDecoration(
         color: softColor,
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: const Center(
         child: SizedBox(
@@ -201,7 +284,7 @@ class _NotifikasiViewState extends State<NotifikasiView> {
       decoration: BoxDecoration(
         color: softColor,
         border: Border.all(color: borderColor),
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -212,7 +295,7 @@ class _NotifikasiViewState extends State<NotifikasiView> {
             message,
             style: GoogleFonts.inter(
               color: textColor,
-              fontSize: 10,
+              fontSize: 11,
               height: 1.4,
               fontWeight: FontWeight.w500,
             ),
@@ -226,7 +309,7 @@ class _NotifikasiViewState extends State<NotifikasiView> {
               label: Text(
                 'Coba lagi',
                 style: GoogleFonts.inter(
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -241,10 +324,10 @@ class _NotifikasiViewState extends State<NotifikasiView> {
   Widget _buildEmptyState() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 22),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       decoration: BoxDecoration(
         color: softColor,
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         children: [
@@ -253,13 +336,13 @@ class _NotifikasiViewState extends State<NotifikasiView> {
             color: primaryColor,
             size: 30,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 9),
           Text(
             'Tidak ada stok yang perlu diperhatikan.',
             textAlign: TextAlign.center,
             style: GoogleFonts.inter(
               color: textColor,
-              fontSize: 10,
+              fontSize: 11,
               height: 1.4,
               fontWeight: FontWeight.w600,
             ),
@@ -272,10 +355,10 @@ class _NotifikasiViewState extends State<NotifikasiView> {
   Widget _buildRefreshErrorBanner(String message) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
       decoration: BoxDecoration(
         color: warningBackground,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -283,15 +366,15 @@ class _NotifikasiViewState extends State<NotifikasiView> {
           const Icon(
             Icons.warning_amber_rounded,
             color: warningColor,
-            size: 16,
+            size: 17,
           ),
-          const SizedBox(width: 7),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
               message,
               style: GoogleFonts.inter(
                 color: warningColor,
-                fontSize: 9,
+                fontSize: 10,
                 height: 1.35,
                 fontWeight: FontWeight.w500,
               ),
@@ -305,7 +388,7 @@ class _NotifikasiViewState extends State<NotifikasiView> {
             icon: const Icon(
               Icons.refresh_rounded,
               color: warningColor,
-              size: 16,
+              size: 17,
             ),
           ),
         ],
@@ -319,60 +402,66 @@ class _NotifikasiViewState extends State<NotifikasiView> {
       color: Colors.transparent,
       child: InkWell(
         onTap: () => Navigator.pushNamed(context, '/keuangan-stok'),
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(16),
         child: Ink(
           width: double.infinity,
-          padding: const EdgeInsets.all(11),
+          padding: const EdgeInsets.all(13),
           decoration: BoxDecoration(
             color: softColor,
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(16),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 36,
-                height: 36,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(11),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
                   Icons.inventory_2_outlined,
                   color: primaryColor,
-                  size: 20,
+                  size: 21,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Stok ${notification.namaBahan} perlu diperhatikan',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.inter(
                         color: textColor,
-                        fontSize: 10.5,
+                        fontSize: 12,
                         height: 1.35,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 4),
                     Text(
                       notification.message,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.inter(
                         color: mutedColor,
-                        fontSize: 9,
-                        height: 1.35,
+                        fontSize: 10.5,
+                        height: 1.4,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 5),
                     Text(
                       'Keuangan & Stok • ${_formatCategory(notification.kategori)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.inter(
                         color: primaryColor,
-                        fontSize: 8.5,
+                        fontSize: 9.5,
                         height: 1.35,
                         fontWeight: FontWeight.w600,
                       ),

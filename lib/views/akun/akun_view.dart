@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../controllers/auth/auth_controller.dart';
 import '../../controllers/akun/karyawan_controller.dart';
 import '../widgets/bottom_navigation.dart';
+import '../widgets/notification_bell.dart';
 import 'akun_karyawan_tambah_view.dart';
 import 'akun_karyawan_detail_view.dart';
 import 'akun_pribadi_detail_view.dart';
@@ -308,38 +309,7 @@ class _AkunViewState extends State<AkunView> {
                     ),
                   ),
 
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      IconButton(
-                        onPressed: () {
-                          Navigator.pushNamed(context, '/notifikasi');
-                        },
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(
-                          minWidth: 30,
-                          minHeight: 30,
-                        ),
-                        icon: const Icon(
-                          Icons.notifications_none_rounded,
-                          color: Colors.white,
-                          size: 22,
-                        ),
-                      ),
-                      Positioned(
-                        right: 5,
-                        top: 4,
-                        child: Container(
-                          width: 7,
-                          height: 7,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFF4D58A),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  const NotificationBell(),
                 ],
               ),
             ),

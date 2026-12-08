@@ -135,7 +135,11 @@ class _TambahSemaiViewState extends State<TambahSemaiView> {
             borderRadius: BorderRadius.circular(50),
             child: const Padding(
               padding: EdgeInsets.only(right: 12, top: 4, bottom: 4),
-              child: Icon(Icons.arrow_back_rounded, color: Colors.white, size: 24),
+              child: Icon(
+                Icons.arrow_back_rounded,
+                color: Colors.white,
+                size: 24,
+              ),
             ),
           ),
           const SizedBox(width: 4),
@@ -194,7 +198,9 @@ class _TambahSemaiViewState extends State<TambahSemaiView> {
       animation: _mejaController,
       builder: (context, _) {
         final available = _mejaController.mejaTersedia;
-        final selectedExists = available.any((item) => item.id == _selectedMejaId);
+        final selectedExists = available.any(
+          (item) => item.id == _selectedMejaId,
+        );
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -230,11 +236,15 @@ class _TambahSemaiViewState extends State<TambahSemaiView> {
                         value: meja.id,
                         child: Text(
                           'Meja ${meja.nomorMeja} • ${meja.kapasitasLubang} lubang',
-                          style: const TextStyle(color: textColor, fontSize: 13),
+                          style: const TextStyle(
+                            color: textColor,
+                            fontSize: 13,
+                          ),
                         ),
                       );
                     }).toList(),
-                    onChanged: (value) => setState(() => _selectedMejaId = value),
+                    onChanged: (value) =>
+                        setState(() => _selectedMejaId = value),
                   ),
                 ),
               ),
@@ -265,10 +275,16 @@ class _TambahSemaiViewState extends State<TambahSemaiView> {
           const SizedBox(
             width: 18,
             height: 18,
-            child: CircularProgressIndicator(strokeWidth: 2, color: primaryColor),
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: primaryColor,
+            ),
           ),
           const SizedBox(width: 10),
-          Text(message, style: const TextStyle(color: mutedColor, fontSize: 12)),
+          Text(
+            message,
+            style: const TextStyle(color: mutedColor, fontSize: 12),
+          ),
         ],
       ),
     );
@@ -286,7 +302,10 @@ class _TambahSemaiViewState extends State<TambahSemaiView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(message, style: const TextStyle(color: Color(0xFF8E4135), fontSize: 11)),
+          Text(
+            message,
+            style: const TextStyle(color: Color(0xFF8E4135), fontSize: 11),
+          ),
           TextButton.icon(
             onPressed: () => _mejaController.refreshMejaTanams(),
             icon: const Icon(Icons.refresh_rounded, size: 16),
@@ -335,8 +354,15 @@ class _TambahSemaiViewState extends State<TambahSemaiView> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(_formatDate(_tanggalSemai), style: const TextStyle(color: textColor, fontSize: 14)),
-                const Icon(Icons.calendar_month_outlined, color: primaryColor, size: 20),
+                Text(
+                  _formatDate(_tanggalSemai),
+                  style: const TextStyle(color: textColor, fontSize: 14),
+                ),
+                const Icon(
+                  Icons.calendar_month_outlined,
+                  color: primaryColor,
+                  size: 20,
+                ),
               ],
             ),
           ),
@@ -348,7 +374,9 @@ class _TambahSemaiViewState extends State<TambahSemaiView> {
   Future<void> _selectTanggalSemai() async {
     final today = DateTime.now();
     final lastDate = DateTime(today.year, today.month, today.day);
-    final initialDate = _tanggalSemai.isAfter(lastDate) ? lastDate : _tanggalSemai;
+    final initialDate = _tanggalSemai.isAfter(lastDate)
+        ? lastDate
+        : _tanggalSemai;
 
     final result = await showDatePicker(
       context: context,
@@ -369,7 +397,9 @@ class _TambahSemaiViewState extends State<TambahSemaiView> {
     );
 
     if (result != null && mounted) {
-      setState(() => _tanggalSemai = DateTime(result.year, result.month, result.day));
+      setState(
+        () => _tanggalSemai = DateTime(result.year, result.month, result.day),
+      );
     }
   }
 
@@ -384,10 +414,14 @@ class _TambahSemaiViewState extends State<TambahSemaiView> {
           keyboardType: TextInputType.number,
           cursorColor: primaryColor,
           style: const TextStyle(color: textColor, fontSize: 14),
-          decoration: _inputDecoration(hintText: 'Masukkan jumlah lubang tanam'),
+          decoration: _inputDecoration(
+            hintText: 'Masukkan jumlah lubang tanam',
+          ),
           validator: (value) {
             final number = int.tryParse((value ?? '').trim());
-            if (number == null || number < 1) return 'Jumlah lubang tanam minimal 1.';
+            if (number == null || number < 1) {
+              return 'Jumlah lubang tanam minimal 1.';
+            }
             final meja = _selectedMeja;
             if (meja != null && number > meja.kapasitasLubang) {
               return 'Melebihi kapasitas meja (${meja.kapasitasLubang} lubang).';
@@ -403,7 +437,10 @@ class _TambahSemaiViewState extends State<TambahSemaiView> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: softColor, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(
+        color: softColor,
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: const Row(
         children: [
           Icon(Icons.spa_outlined, color: primaryColor, size: 20),
@@ -412,13 +449,27 @@ class _TambahSemaiViewState extends State<TambahSemaiView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Status awal budidaya', style: TextStyle(color: mutedColor, fontSize: 10)),
+                Text(
+                  'Status awal budidaya',
+                  style: TextStyle(color: mutedColor, fontSize: 10),
+                ),
                 SizedBox(height: 2),
-                Text('Berjalan', style: TextStyle(color: textColor, fontSize: 13, fontWeight: FontWeight.w700)),
+                Text(
+                  'Berjalan',
+                  style: TextStyle(
+                    color: textColor,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ],
             ),
           ),
-          Icon(Icons.check_circle_outline_rounded, color: primaryColor, size: 19),
+          Icon(
+            Icons.check_circle_outline_rounded,
+            color: primaryColor,
+            size: 19,
+          ),
         ],
       ),
     );
@@ -428,7 +479,10 @@ class _TambahSemaiViewState extends State<TambahSemaiView> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: const Color(0xFFF8FAF5), borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAF5),
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -461,9 +515,14 @@ class _TambahSemaiViewState extends State<TambahSemaiView> {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: primaryColor,
                     side: const BorderSide(color: primaryColor),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
-                  child: const Text('Batal', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                  child: const Text(
+                    'Batal',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                  ),
                 ),
               ),
             ),
@@ -475,17 +534,36 @@ class _TambahSemaiViewState extends State<TambahSemaiView> {
                   return SizedBox(
                     height: 54,
                     child: ElevatedButton(
-                      onPressed: _budidayaController.isSubmitting ? null : _saveData,
+                      onPressed: _budidayaController.isSubmitting
+                          ? null
+                          : _saveData,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: primaryColor,
                         foregroundColor: Colors.white,
-                        disabledBackgroundColor: primaryColor.withValues(alpha: 0.55),
+                        disabledBackgroundColor: primaryColor.withValues(
+                          alpha: 0.55,
+                        ),
                         elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
                       ),
                       child: _budidayaController.isSubmitting
-                          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                          : const Text('Simpan', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text(
+                              'Simpan',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                     ),
                   );
                 },
@@ -503,7 +581,9 @@ class _TambahSemaiViewState extends State<TambahSemaiView> {
     final meja = _selectedMeja;
     if (meja == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pilih meja tanam yang tersedia terlebih dahulu.')),
+        const SnackBar(
+          content: Text('Pilih meja tanam yang tersedia terlebih dahulu.'),
+        ),
       );
       return;
     }
@@ -525,13 +605,31 @@ class _TambahSemaiViewState extends State<TambahSemaiView> {
       Navigator.pop(context, true);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_budidayaController.submitErrorMessage ?? 'Gagal menyimpan data budidaya.')),
+        SnackBar(
+          content: Text(
+            _budidayaController.submitErrorMessage ??
+                'Gagal menyimpan data budidaya.',
+          ),
+        ),
       );
     }
   }
 
   String _formatDate(DateTime date) {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
+    ];
     return '${date.day.toString().padLeft(2, '0')} ${months[date.month - 1]} ${date.year}';
   }
 }

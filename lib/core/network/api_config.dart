@@ -6,7 +6,7 @@
 class ApiConfig {
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://192.168.18.10:8000/api/v1',
+    defaultValue: 'http://192.168.18.42:8000/api/v1',
   );
 
   static const Duration connectionTimeout = Duration(seconds: 30);

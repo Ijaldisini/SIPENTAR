@@ -214,10 +214,7 @@ class _PenggunaanOperasionalFormViewState
       fillColor: Colors.white,
       isDense: true,
       constraints: const BoxConstraints(minHeight: 56),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: 16,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
         borderSide: const BorderSide(color: borderColor),
@@ -253,10 +250,7 @@ class _PenggunaanOperasionalFormViewState
     );
   }
 
-  Widget _buildReadOnlyField({
-    required String label,
-    required String value,
-  }) {
+  Widget _buildReadOnlyField({required String label, required String value}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -356,11 +350,14 @@ class _PenggunaanOperasionalFormViewState
                             ),
                             child: Center(
                               child: ConstrainedBox(
-                                constraints: const BoxConstraints(maxWidth: 600),
+                                constraints: const BoxConstraints(
+                                  maxWidth: 600,
+                                ),
                                 child: Form(
                                   key: _formKey,
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       _buildStockField(),
                                       SizedBox(height: 16 * scale),
@@ -375,7 +372,9 @@ class _PenggunaanOperasionalFormViewState
                                       _buildKeteranganField(),
                                       SizedBox(height: 10 * scale),
                                       _buildAutomaticNotice(),
-                                      if (widget.controller.submitErrorMessage !=
+                                      if (widget
+                                              .controller
+                                              .submitErrorMessage !=
                                           null) ...[
                                         const SizedBox(height: 12),
                                         _buildErrorMessage(
@@ -468,39 +467,39 @@ class _PenggunaanOperasionalFormViewState
         _buildLabel('Nama Stok'),
         const SizedBox(height: 8),
         DropdownButtonFormField<int>(
-            initialValue: _selectedStokId,
-            isExpanded: true,
-            decoration: _inputDecoration(hintText: 'Pilih stok'),
-            icon: const Icon(
-              Icons.keyboard_arrow_down_rounded,
-              color: primaryColor,
-              size: 22,
-            ),
-            items: widget.stoks.map((stok) {
-              return DropdownMenuItem<int>(
-                value: stok.id,
-                child: Text(
-                  stok.namaBahan,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: textColor,
-                    fontSize: 14,
-                    fontFamily: 'Inter',
-                  ),
-                ),
-              );
-            }).toList(),
-            onChanged: widget.controller.isSubmitting
-                ? null
-                : (value) {
-                    setState(() {
-                      _selectedStokId = value;
-                    });
-                  },
-            validator: (value) =>
-                value == null ? 'Pilih stok yang akan digunakan.' : null,
+          initialValue: _selectedStokId,
+          isExpanded: true,
+          decoration: _inputDecoration(hintText: 'Pilih stok'),
+          icon: const Icon(
+            Icons.keyboard_arrow_down_rounded,
+            color: primaryColor,
+            size: 22,
           ),
+          items: widget.stoks.map((stok) {
+            return DropdownMenuItem<int>(
+              value: stok.id,
+              child: Text(
+                stok.namaBahan,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: textColor,
+                  fontSize: 14,
+                  fontFamily: 'Inter',
+                ),
+              ),
+            );
+          }).toList(),
+          onChanged: widget.controller.isSubmitting
+              ? null
+              : (value) {
+                  setState(() {
+                    _selectedStokId = value;
+                  });
+                },
+          validator: (value) =>
+              value == null ? 'Pilih stok yang akan digunakan.' : null,
+        ),
       ],
     );
   }
@@ -551,10 +550,7 @@ class _PenggunaanOperasionalFormViewState
 
   Widget _buildCategoryField() {
     final stok = _selectedStok;
-    return _buildReadOnlyField(
-      label: 'Kategori',
-      value: stok?.kategori ?? '—',
-    );
+    return _buildReadOnlyField(label: 'Kategori', value: stok?.kategori ?? '—');
   }
 
   Widget _buildAvailableAndUnitFields() {
@@ -586,20 +582,20 @@ class _PenggunaanOperasionalFormViewState
         _buildLabel('Jumlah Penggunaan'),
         const SizedBox(height: 8),
         TextFormField(
-            controller: _jumlahController,
-            enabled: !widget.controller.isSubmitting,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            textInputAction: TextInputAction.next,
-            textAlignVertical: TextAlignVertical.center,
-            decoration: _inputDecoration(hintText: 'Masukkan jumlah penggunaan'),
-            style: const TextStyle(
-              color: textColor,
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
-              fontFamily: 'Inter',
-            ),
-            validator: _validateJumlah,
+          controller: _jumlahController,
+          enabled: !widget.controller.isSubmitting,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          textInputAction: TextInputAction.next,
+          textAlignVertical: TextAlignVertical.center,
+          decoration: _inputDecoration(hintText: 'Masukkan jumlah penggunaan'),
+          style: const TextStyle(
+            color: textColor,
+            fontSize: 14,
+            fontWeight: FontWeight.w400,
+            fontFamily: 'Inter',
           ),
+          validator: _validateJumlah,
+        ),
         if (_selectedStok != null) ...[
           const SizedBox(height: 5),
           Text(
@@ -630,16 +626,16 @@ class _PenggunaanOperasionalFormViewState
             maxLines: 2,
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.done,
-            decoration: _inputDecoration(
-              hintText: 'Tambahkan keterangan penggunaan',
-            ).copyWith(
-              counterText: '',
-              alignLabelWithHint: true,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 12,
-              ),
-            ),
+            decoration:
+                _inputDecoration(hintText: 'Tambahkan keterangan penggunaan')
+                    .copyWith(
+                      counterText: '',
+                      alignLabelWithHint: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                    ),
             style: const TextStyle(
               color: textColor,
               fontSize: 14,
@@ -662,11 +658,13 @@ class _PenggunaanOperasionalFormViewState
     if (stok == null) {
       description = 'Pilih stok untuk melihat informasi persediaan.';
     } else if (isWarning) {
-      description = 'Sisa stok ${_formatNumber(_sisaSetelahPenggunaan)} '
+      description =
+          'Sisa stok ${_formatNumber(_sisaSetelahPenggunaan)} '
           '${stok.satuan} akan mencapai atau berada di bawah batas minimum '
           '${_formatNumber(stok.batasMinimum)} ${stok.satuan}.';
     } else {
-      description = 'Peringatan muncul saat jumlah tersedia mencapai atau '
+      description =
+          'Peringatan muncul saat jumlah tersedia mencapai atau '
           'di bawah ${_formatNumber(stok.batasMinimum)} ${stok.satuan}.';
     }
 
@@ -681,7 +679,9 @@ class _PenggunaanOperasionalFormViewState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
-            isWarning ? Icons.warning_amber_rounded : Icons.info_outline_rounded,
+            isWarning
+                ? Icons.warning_amber_rounded
+                : Icons.info_outline_rounded,
             color: foreground,
             size: 19,
           ),
@@ -767,7 +767,9 @@ class _PenggunaanOperasionalFormViewState
           children: [
             Expanded(
               child: OutlinedButton(
-                onPressed: isSubmitting ? null : () => Navigator.of(context).pop(false),
+                onPressed: isSubmitting
+                    ? null
+                    : () => Navigator.of(context).pop(false),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: primaryColor,
                   side: const BorderSide(color: borderColor),
