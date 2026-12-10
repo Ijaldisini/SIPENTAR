@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
+import '../../core/auth/session_scope.dart';
 import '../../models/auth/user_model.dart';
 import '../../services/auth/auth_service.dart';
 
@@ -83,6 +84,7 @@ class AuthController extends ChangeNotifier {
       _isAuthenticated = true;
       _sessionStatus = SessionRestoreStatus.authenticated;
       _errorMessage = null;
+      _clearSensitiveImageCache();
 
       return true;
     } on TimeoutException {
@@ -127,6 +129,7 @@ class AuthController extends ChangeNotifier {
         _isAuthenticated = false;
 
         _sessionStatus = SessionRestoreStatus.unauthenticated;
+        _clearSensitiveImageCache();
 
         return _sessionStatus;
       }
@@ -201,6 +204,7 @@ class AuthController extends ChangeNotifier {
       _isAuthenticated = false;
 
       _sessionStatus = SessionRestoreStatus.unauthenticated;
+      _clearSensitiveImageCache();
 
       _isLoading = false;
 
@@ -229,6 +233,12 @@ class AuthController extends ChangeNotifier {
   void clearError() {
     _errorMessage = null;
     _notify();
+  }
+
+  void _clearSensitiveImageCache() {
+    SessionScope.invalidate();
+    PaintingBinding.instance.imageCache.clear();
+    PaintingBinding.instance.imageCache.clearLiveImages();
   }
 
   @override

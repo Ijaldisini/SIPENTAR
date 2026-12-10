@@ -17,25 +17,28 @@ import '../../models/diagnosis/diagnosis_model.dart';
 /// - GET  /diagnosis/{id}
 ///
 /// Seluruh endpoint memerlukan token Laravel Sanctum.
-/// Backend menerima satu file `image` dan satu field `budidaya_id`.
+/// Backend menerima satu file `image`, `budidaya_id`, dan `organ=leaf`.
 class DiagnosisService {
   final ApiClient _apiClient;
   final http.Client _multipartClient;
   final bool _ownsMultipartClient;
+  final Future<String?> Function() _tokenLoader;
 
   DiagnosisService({
     ApiClient? apiClient,
     http.Client? multipartClient,
+    Future<String?> Function()? tokenLoader,
   }) : _apiClient = apiClient ?? ApiClient(),
        _multipartClient = multipartClient ?? http.Client(),
-       _ownsMultipartClient = multipartClient == null;
+       _ownsMultipartClient = multipartClient == null,
+       _tokenLoader = tokenLoader ?? TokenStorage.getToken;
 
   static const String _endpoint = '/diagnosis';
   static const int _maxImageBytes = 5 * 1024 * 1024;
   static const Set<String> _allowedExtensions = {'jpg', 'jpeg', 'png'};
 
   Future<String> _getToken() async {
-    final token = await TokenStorage.getToken();
+    final token = await _tokenLoader();
 
     if (token == null || token.trim().isEmpty) {
       throw const DiagnosisServiceException(
@@ -106,10 +109,7 @@ class DiagnosisService {
 
     if (!isHttpSuccess || apiSuccess == false) {
       throw DiagnosisServiceException(
-        message: _messageFromResponse(
-          responseJson,
-          fallback: fallbackMessage,
-        ),
+        message: _messageFromResponse(responseJson, fallback: fallbackMessage),
         statusCode: statusCode,
       );
     }
@@ -122,9 +122,7 @@ class DiagnosisService {
     }
   }
 
-  Map<String, dynamic> _extractPayload(
-    Map<String, dynamic> responseJson,
-  ) {
+  Map<String, dynamic> _extractPayload(Map<String, dynamic> responseJson) {
     final rawData = responseJson['data'];
 
     if (rawData is Map) {
@@ -174,6 +172,8 @@ class DiagnosisService {
 
     if (hasil != null &&
         hasil != DiagnosisModel.hasilSehat &&
+        hasil != DiagnosisModel.hasilTidakSehat &&
+        hasil != DiagnosisModel.hasilInconclusive &&
         hasil != DiagnosisModel.hasilBusukBatang &&
         hasil != DiagnosisModel.hasilCacarDaun &&
         hasil != DiagnosisModel.hasilBusukAkar) {
@@ -276,7 +276,7 @@ class DiagnosisService {
 
   /// Mengunggah satu foto untuk diperiksa oleh backend.
   ///
-  /// Request multipart hanya berisi field `image` dan `budidaya_id`.
+  /// Request multipart berisi satu `image`, `budidaya_id`, dan `organ=leaf`.
   /// `user_id` serta `tanggal_diagnosis` diisi otomatis oleh backend.
   Future<DiagnosisModel> createDiagnosis({
     required File image,
@@ -319,22 +319,23 @@ class DiagnosisService {
     }
 
     final token = await _getToken();
-    final request = http.MultipartRequest(
-      'POST',
-      Uri.parse('${ApiConfig.baseUrl}$_endpoint'),
-    )
-      ..headers['Accept'] = 'application/json'
-      ..headers['Authorization'] = 'Bearer $token'
-      ..fields['budidaya_id'] = budidayaId.toString()
-      ..files.add(await http.MultipartFile.fromPath('image', image.path));
+    final request =
+        http.MultipartRequest(
+            'POST',
+            Uri.parse('${ApiConfig.baseUrl}$_endpoint'),
+          )
+          ..headers['Accept'] = 'application/json'
+          ..headers['Authorization'] = 'Bearer $token'
+          ..fields['budidaya_id'] = budidayaId.toString()
+          ..fields['organ'] = 'leaf'
+          ..files.add(await http.MultipartFile.fromPath('image', image.path));
 
     try {
       final streamedResponse = await _multipartClient
           .send(request)
-          .timeout(ApiConfig.connectionTimeout);
-      final response = await http.Response.fromStream(
-        streamedResponse,
-      ).timeout(ApiConfig.connectionTimeout);
+          .timeout(ApiConfig.diagnosisTimeout);
+      final response = await http.Response.fromStream(streamedResponse)
+          .timeout(ApiConfig.diagnosisTimeout);
 
       final responseJson = _decodeResponse(response.body);
       _checkResponse(
@@ -407,10 +408,7 @@ class DiagnosisServiceException implements Exception {
   final String message;
   final int? statusCode;
 
-  const DiagnosisServiceException({
-    required this.message,
-    this.statusCode,
-  });
+  const DiagnosisServiceException({required this.message, this.statusCode});
 
   @override
   String toString() => message;

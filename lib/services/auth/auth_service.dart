@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../core/auth/session_scope.dart';
 import '../../core/network/api_client.dart';
 import '../../core/storage/token_storage.dart';
 import '../../models/auth/auth_response_model.dart';
@@ -73,6 +74,7 @@ class AuthService {
       }
 
       await TokenStorage.saveToken(token);
+      SessionScope.invalidate();
     }
 
     return authResponse;
@@ -89,6 +91,7 @@ class AuthService {
 
     if (response.statusCode == 401) {
       await TokenStorage.deleteToken();
+      SessionScope.invalidate();
       return null;
     }
 
@@ -117,6 +120,7 @@ class AuthService {
 
     if (token == null || token.trim().isEmpty) {
       await TokenStorage.deleteToken();
+      SessionScope.invalidate();
       return;
     }
 
@@ -134,6 +138,7 @@ class AuthService {
       }
     } finally {
       await TokenStorage.deleteToken();
+      SessionScope.invalidate();
     }
   }
 
